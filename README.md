@@ -1,23 +1,41 @@
 # ScoutList — AI Wishlist
 
-Standalone Workbench software project (outside the Orthese family) for AI-assisted product discovery and personal wishlist management across mobile and desktop.
+Standalone Workbench software project (outside the Orthese family) for AI-assisted product discovery, GitHub repo scouting, and personal wishlist management across mobile and desktop.
 
-## Status
+- **Repository:** [LukaG712/wishlist](https://github.com/LukaG712/wishlist) (submodule at `software/wishlist/` in Workbench)
+- **Live URL:** https://scoutlist-575731071064.europe-west2.run.app
+- **Supported Platforms:** Modern desktop & mobile browsers (installable PWA on iOS Safari and Android Chrome)
 
-- **Maturity:** Initial working web & mobile-first PWA prototype.
-- **Location:** `software/wishlist/` in Workbench.
-- **Capabilities:**
-  - AI product scout (`/api/discover`) using Gemini + Google Search grounding to compare top candidates with pros, cons, specs, estimated pricing, and source links.
-  - One-tap save to categorized wishlists (`General`, custom lists) with status (`Researching`, `Shortlisted`, `Decided`, `Purchased`), priority, and notes.
-  - Smart URL quick-add (`/api/extract-url`) to auto-fill title, description, and price from product links.
-  - Mobile-first UI with sticky bottom navigation and installable PWA manifest (`public/manifest.json`).
+## Status & Capabilities
 
-## Local Development
+- **Maturity:** Working web & mobile-first PWA prototype deployed on Google Cloud Run (Starter Tier).
+- **Multi-Provider AI Discovery (`/api/discover`):**
+  - Supports **GitHub Models** (free with GitHub PAT), **OpenCode Zen / Console** (free + PAYG models), **Google Gemini** (with Google Search grounding), **OpenRouter** (`:free` models), **Groq**, **OpenAI**, **Anthropic Claude**, and **Custom / Ollama** endpoints.
+  - Optional **GitHub Repo Search** toggle to include top-starred open-source repositories alongside AI product picks.
+- **GitHub Integration:**
+  - **Repo Sync (`/api/github/sync`):** Commit wishlists as Markdown (`wishlist.md`) or JSON directly to any `owner/repo` branch.
+  - **Authentication:** Google Sign-In (active) and GitHub Sign-In (client-wired; requires enabling GitHub OAuth App credentials in Firebase Authentication).
+- **Wishlist Management & Quick-Add:**
+  - Categorized wishlists (`General`, custom lists) with status (`Researching`, `Shortlisted`, `Decided`, `Purchased`), priority, and inline notes.
+  - Smart URL quick-add (`/api/extract-url`) with OpenGraph/meta extraction.
+
+## Local Development & Verification
 
 ```bash
 bun install
+npx tsc --noEmit
+bun run lint
 bun run build
 PORT=8080 node server.js
 ```
 
-Set `GEMINI_API_KEY` in the server environment to enable live AI product discovery.
+Optional server-side fallback environment variables (otherwise users configure BYOK keys in the **Settings** modal):
+`GEMINI_API_KEY`, `OPENCODE_API_KEY`, `OPENROUTER_API_KEY`, `GROQ_API_KEY`, `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`.
+
+## Privacy, Security & Known Limitations
+
+- **Data isolation:** Wishlists and items are stored in Firestore (`wishlist-db`) with owner-only rules (`firestore.rules`, scored 5/5).
+- **API keys & tokens:** User-entered AI keys and GitHub PATs in **Settings** are stored in the browser's `localStorage` and sent only to ScoutList's own API routes over HTTPS to proxy requests.
+- **SSRF protection:** `/api/extract-url` blocks `localhost`, private/link-local IPv4 ranges, and non-HTTP(S) schemes.
+- **Limitations:** GitHub Sign-In requires configuring a GitHub OAuth App in Firebase Console; live web search grounding is only active when using the Google Gemini provider.
+- **License:** Private personal project (no open-source license granted).
