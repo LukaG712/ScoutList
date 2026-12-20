@@ -12,7 +12,8 @@ Standalone Workbench software project (outside the Orthese family) for AI-assist
 - **Multi-Provider AI Discovery (`/api/discover`):**
   - Supports **GitHub Models** (free with GitHub PAT), **OpenCode Zen / Console** (free + PAYG models), **Google Gemini** (with Google Search grounding), **OpenRouter** (`:free` models), **Groq**, **OpenAI**, **Anthropic Claude**, and **Custom / Ollama** endpoints.
   - Optional **GitHub Repo Search** toggle to include top-starred open-source repositories alongside AI product picks.
-- **GitHub Integration:**
+- **GitHub Integration & Markdown Reader:**
+  - **Markdown Reader (`/api/github/browse`):** Browse and render `.md` files from any GitHub repo (`MySpace`, `garage`, `workbench`, `orthese-encyclopedia`, `ScoutList`, or custom `owner/repo`), open local `.md` files, or view your live wishlist as Markdown. Includes GFM tables, syntax highlighting with 1-click copy, GitHub alerts, TOC outline, Reader/Split/Raw modes, typography controls, relative `.md` link navigation, and 1-click checklist-to-wishlist import.
   - **Repo Sync (`/api/github/sync`):** Commit wishlists as Markdown (`wishlist.md`) or JSON directly to any `owner/repo` branch.
   - **Authentication:** Google Sign-In (active) and GitHub Sign-In (client-wired; requires enabling GitHub OAuth App credentials in Firebase Authentication).
 - **Wishlist Management & Quick-Add:**

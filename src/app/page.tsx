@@ -12,6 +12,7 @@ import {
 } from "firebase/firestore";
 import {
   BookmarkCheck,
+  BookOpen,
   Github,
   LogOut,
   Plus,
@@ -37,11 +38,12 @@ import {
 } from "@/lib/wishlist-store";
 import { DiscoverView } from "@/components/DiscoverView";
 import { WishlistsView } from "@/components/WishlistsView";
+import { MarkdownReaderView } from "@/components/MarkdownReaderView";
 import { QuickAddModal } from "@/components/QuickAddModal";
 import { SettingsModal } from "@/components/SettingsModal";
 import type { DiscoveredProduct, Wishlist, WishlistItem } from "@/types/wishlist";
 
-type Tab = "discover" | "wishlists";
+type Tab = "discover" | "wishlists" | "reader";
 const SETTINGS_STORAGE_KEY = "scoutlist_settings_v1";
 
 export default function HomePage() {
@@ -247,6 +249,18 @@ export default function HomePage() {
               <BookmarkCheck className="h-3.5 w-3.5" />
               <span>Wishlists ({items.length})</span>
             </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab("reader")}
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-medium transition ${
+                activeTab === "reader"
+                  ? "bg-indigo-600 text-white"
+                  : "text-zinc-400 hover:text-zinc-100"
+              }`}
+            >
+              <BookOpen className="h-3.5 w-3.5" />
+              <span>Reader</span>
+            </button>
           </nav>
 
           <div className="flex items-center gap-2">
@@ -308,7 +322,7 @@ export default function HomePage() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-5xl px-4 py-6 sm:px-6">
+      <main className={`mx-auto px-4 py-6 sm:px-6 ${activeTab === "reader" ? "max-w-7xl" : "max-w-5xl"}`}>
         {authBanner && (
           <div
             role="alert"
@@ -338,7 +352,7 @@ export default function HomePage() {
             onSaveProduct={handleSaveDiscoveredProduct}
             onOpenSettings={() => setSettingsOpen(true)}
           />
-        ) : (
+        ) : activeTab === "wishlists" ? (
           <WishlistsView
             wishlists={wishlists}
             items={items}
@@ -350,6 +364,17 @@ export default function HomePage() {
             onUpdateItem={updateWishlistItem}
             onDeleteItem={deleteWishlistItem}
             onOpenDiscover={() => setActiveTab("discover")}
+            onOpenSettings={() => setSettingsOpen(true)}
+          />
+        ) : (
+          <MarkdownReaderView
+            settings={settings}
+            wishlists={wishlists}
+            items={items}
+            isSignedIn={Boolean(user)}
+            onRequireSignIn={() => ensureSignedIn("google")}
+            getIdToken={getIdToken}
+            onImportItem={handleQuickAddSave}
             onOpenSettings={() => setSettingsOpen(true)}
           />
         )}
@@ -369,23 +394,33 @@ export default function HomePage() {
         </button>
         <button
           type="button"
-          onClick={async () => {
-            if (await ensureSignedIn()) setQuickAddOpen(true);
-          }}
-          className="flex flex-col items-center justify-center rounded-2xl bg-indigo-600 px-5 py-2 text-white shadow-lg shadow-indigo-950/50"
-          aria-label="Quick Add"
-        >
-          <Plus className="h-5 w-5" />
-        </button>
-        <button
-          type="button"
           onClick={() => setActiveTab("wishlists")}
           className={`flex flex-1 flex-col items-center gap-1 rounded-xl py-1.5 text-[11px] font-medium ${
             activeTab === "wishlists" ? "text-indigo-400" : "text-zinc-400"
           }`}
         >
           <BookmarkCheck className="h-5 w-5" />
-          <span>Wishlists ({items.length})</span>
+          <span>Lists ({items.length})</span>
+        </button>
+        <button
+          type="button"
+          onClick={async () => {
+            if (await ensureSignedIn()) setQuickAddOpen(true);
+          }}
+          className="flex flex-col items-center justify-center rounded-2xl bg-indigo-600 px-4 py-2 text-white shadow-lg shadow-indigo-950/50"
+          aria-label="Quick Add"
+        >
+          <Plus className="h-5 w-5" />
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab("reader")}
+          className={`flex flex-1 flex-col items-center gap-1 rounded-xl py-1.5 text-[11px] font-medium ${
+            activeTab === "reader" ? "text-indigo-400" : "text-zinc-400"
+          }`}
+        >
+          <BookOpen className="h-5 w-5" />
+          <span>Reader</span>
         </button>
       </nav>
 
