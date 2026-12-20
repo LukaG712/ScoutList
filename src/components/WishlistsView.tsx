@@ -4,17 +4,22 @@ import { useMemo, useState } from "react";
 import {
   ExternalLink,
   FolderPlus,
+  Github,
+  Loader2,
   Search,
   Sparkles,
   Trash2,
 } from "lucide-react";
+import type { ScoutSettings } from "@/lib/ai-providers";
 import type { ItemPriority, ItemStatus, Wishlist, WishlistItem } from "@/types/wishlist";
 
 interface WishlistsViewProps {
   wishlists: Wishlist[];
   items: WishlistItem[];
+  settings: ScoutSettings;
   isSignedIn: boolean;
   onSignIn: () => void;
+  getIdToken: () => Promise<string | null>;
   onCreateList: (name: string) => Promise<void>;
   onUpdateItem: (
     itemId: string,
@@ -22,6 +27,7 @@ interface WishlistsViewProps {
   ) => Promise<void>;
   onDeleteItem: (itemId: string) => Promise<void>;
   onOpenDiscover: () => void;
+  onOpenSettings: () => void;
 }
 
 const STATUS_LABELS: Record<ItemStatus, string> = {
@@ -40,18 +46,23 @@ const PRIORITY_BADGE: Record<ItemPriority, string> = {
 export function WishlistsView({
   wishlists,
   items,
+  settings,
   isSignedIn,
   onSignIn,
+  getIdToken,
   onCreateList,
   onUpdateItem,
   onDeleteItem,
   onOpenDiscover,
+  onOpenSettings,
 }: WishlistsViewProps) {
   const [activeListId, setActiveListId] = useState<string>("all");
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [search, setSearch] = useState("");
   const [newListName, setNewListName] = useState("");
   const [showNewList, setShowNewList] = useState(false);
+  const [syncing, setSyncing] = useState(false);
+  const [syncStatus, setSyncStatus] = useState<{ ok: boolean; msg: string; url?: string } | null>(null);
 
   const filteredItems = useMemo(() => {
     return items.filter((item) => {
@@ -74,19 +85,68 @@ export function WishlistsView({
     setShowNewList(false);
   }
 
+  async function handleGitHubSync(format: "markdown" | "json") {
+    setSyncStatus(null);
+    if (!settings.githubToken || !settings.githubRepo) {
+      onOpenSettings();
+      return;
+    }
+    const token = await getIdToken();
+    if (!token) return;
+
+    setSyncing(true);
+    try {
+      const targetPath =
+        format === "json" && settings.githubPath.endsWith(".md")
+          ? settings.githubPath.replace(/\.md$/i, ".json")
+          : settings.githubPath || (format === "json" ? "wishlist.json" : "wishlist.md");
+
+      const res = await fetch("/api/github/sync", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          githubToken: settings.githubToken,
+          repo: settings.githubRepo,
+          branch: settings.githubBranch || "main",
+          path: targetPath,
+          format,
+          items,
+          wishlists,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setSyncStatus({ ok: false, msg: data.error || "Sync failed." });
+        return;
+      }
+      setSyncStatus({
+        ok: true,
+        msg: `Synced ${items.length} items to ${settings.githubRepo}`,
+        url: data.htmlUrl,
+      });
+    } catch {
+      setSyncStatus({ ok: false, msg: "Network error while syncing to GitHub." });
+    } finally {
+      setSyncing(false);
+    }
+  }
+
   if (!isSignedIn) {
     return (
       <div className="rounded-2xl border border-zinc-800 bg-zinc-900/50 p-8 text-center">
         <h2 className="text-lg font-semibold text-zinc-100">Your synced wishlists</h2>
         <p className="mx-auto mt-2 max-w-md text-sm text-zinc-400">
-          Sign in with Google to save items from AI search or links and keep your wishlists synced across your phone and desktop.
+          Sign in to save items from AI search or links and keep your wishlists synced across your phone and desktop.
         </p>
         <button
           type="button"
           onClick={onSignIn}
           className="mt-5 inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-indigo-500"
         >
-          Sign in with Google
+          Sign in to continue
         </button>
       </div>
     );
@@ -141,7 +201,51 @@ export function WishlistsView({
             <span>New List</span>
           </button>
         </div>
+
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            disabled={syncing}
+            onClick={() => handleGitHubSync("markdown")}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-700 bg-zinc-900 px-3 py-1.5 text-xs font-medium text-zinc-200 transition hover:bg-zinc-800 disabled:opacity-50"
+          >
+            {syncing ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Github className="h-3.5 w-3.5" />}
+            <span>Sync MD to GitHub</span>
+          </button>
+          <button
+            type="button"
+            disabled={syncing}
+            onClick={() => handleGitHubSync("json")}
+            className="rounded-xl border border-zinc-800 bg-zinc-950 px-2.5 py-1.5 text-xs text-zinc-300 transition hover:bg-zinc-800 disabled:opacity-50"
+          >
+            JSON
+          </button>
+        </div>
       </div>
+
+      {syncStatus && (
+        <div
+          role="status"
+          className={`flex flex-wrap items-center justify-between gap-2 rounded-xl border px-3.5 py-2 text-xs ${
+            syncStatus.ok
+              ? "border-emerald-500/40 bg-emerald-950/30 text-emerald-200"
+              : "border-rose-500/40 bg-rose-950/30 text-rose-200"
+          }`}
+        >
+          <span>{syncStatus.msg}</span>
+          {syncStatus.url && (
+            <a
+              href={syncStatus.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 font-semibold underline"
+            >
+              <span>View on GitHub</span>
+              <ExternalLink className="h-3 w-3" />
+            </a>
+          )}
+        </div>
+      )}
 
       {showNewList && (
         <form onSubmit={handleCreateList} className="flex gap-2">

@@ -12,8 +12,10 @@ import {
 } from "firebase/firestore";
 import {
   BookmarkCheck,
+  Github,
   LogOut,
   Plus,
+  Settings2,
   Sparkles,
 } from "lucide-react";
 import {
@@ -21,9 +23,11 @@ import {
   db,
   handleFirestoreError,
   OperationType,
+  signInWithGitHub,
   signInWithGoogle,
   signOutUser,
 } from "@/lib/firebase";
+import { DEFAULT_SETTINGS, type ScoutSettings } from "@/lib/ai-providers";
 import {
   addWishlistItem,
   createWishlist,
@@ -34,9 +38,11 @@ import {
 import { DiscoverView } from "@/components/DiscoverView";
 import { WishlistsView } from "@/components/WishlistsView";
 import { QuickAddModal } from "@/components/QuickAddModal";
+import { SettingsModal } from "@/components/SettingsModal";
 import type { DiscoveredProduct, Wishlist, WishlistItem } from "@/types/wishlist";
 
 type Tab = "discover" | "wishlists";
+const SETTINGS_STORAGE_KEY = "scoutlist_settings_v1";
 
 export default function HomePage() {
   const [user, setUser] = useState<User | null>(null);
@@ -44,11 +50,22 @@ export default function HomePage() {
   const [wishlists, setWishlists] = useState<Wishlist[]>([]);
   const [items, setItems] = useState<WishlistItem[]>([]);
   const [quickAddOpen, setQuickAddOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [settings, setSettings] = useState<ScoutSettings>(DEFAULT_SETTINGS);
   const [authBanner, setAuthBanner] = useState<string | null>(null);
   const [isEmbedded, setIsEmbedded] = useState(false);
 
   useEffect(() => {
     setIsEmbedded(window.self !== window.top);
+    try {
+      const saved = localStorage.getItem(SETTINGS_STORAGE_KEY);
+      if (saved) {
+        setSettings({ ...DEFAULT_SETTINGS, ...JSON.parse(saved) });
+      }
+    } catch {
+      // Ignore invalid local settings
+    }
+
     let unsubLists: Unsubscribe | null = null;
     let unsubItems: Unsubscribe | null = null;
 
@@ -109,15 +126,29 @@ export default function HomePage() {
     };
   }, []);
 
-  async function ensureSignedIn(): Promise<boolean> {
+  function handleSaveSettings(next: ScoutSettings) {
+    setSettings(next);
+    try {
+      localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(next));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }
+
+  async function ensureSignedIn(provider: "google" | "github" = "google"): Promise<boolean> {
     if (auth.currentUser) return true;
     setAuthBanner(null);
     try {
-      const signedInUser = await signInWithGoogle();
+      const signedInUser =
+        provider === "github" ? await signInWithGitHub() : await signInWithGoogle();
       return Boolean(signedInUser);
     } catch (err) {
       const code = (err as { code?: string })?.code || "";
-      if (
+      if (code === "auth/operation-not-allowed") {
+        setAuthBanner(
+          "GitHub Sign-In is not enabled in Authentication settings yet. Use Google Sign-In or enable the GitHub provider with your OAuth App credentials."
+        );
+      } else if (
         code === "auth/popup-blocked" ||
         code === "auth/popup-closed-by-user" ||
         code === "auth/cancelled-popup-request" ||
@@ -125,7 +156,7 @@ export default function HomePage() {
       ) {
         setAuthBanner("Sign-in popup was blocked or closed. Open in a browser tab to sign in.");
       } else {
-        setAuthBanner("Could not complete Google Sign-In. Please try again.");
+        setAuthBanner("Could not complete sign-in. Please try again.");
       }
       return false;
     }
@@ -221,6 +252,15 @@ export default function HomePage() {
           <div className="flex items-center gap-2">
             <button
               type="button"
+              onClick={() => setSettingsOpen(true)}
+              className="rounded-xl border border-zinc-800 bg-zinc-900 p-2 text-zinc-300 transition hover:bg-zinc-800 hover:text-white"
+              title="AI Providers & GitHub Settings"
+            >
+              <Settings2 className="h-4 w-4" />
+            </button>
+
+            <button
+              type="button"
               onClick={async () => {
                 if (await ensureSignedIn()) setQuickAddOpen(true);
               }}
@@ -245,13 +285,24 @@ export default function HomePage() {
                 </button>
               </div>
             ) : (
-              <button
-                type="button"
-                onClick={() => ensureSignedIn()}
-                className="rounded-xl bg-zinc-100 px-3.5 py-1.5 text-xs font-semibold text-zinc-900 transition hover:bg-white"
-              >
-                Sign in with Google
-              </button>
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => ensureSignedIn("github")}
+                  className="inline-flex items-center gap-1 rounded-xl border border-zinc-700 bg-zinc-900 px-2.5 py-1.5 text-xs font-medium text-zinc-200 transition hover:bg-zinc-800"
+                  title="Sign in with GitHub"
+                >
+                  <Github className="h-3.5 w-3.5" />
+                  <span className="hidden sm:inline">GitHub</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => ensureSignedIn("google")}
+                  className="rounded-xl bg-zinc-100 px-3 py-1.5 text-xs font-semibold text-zinc-900 transition hover:bg-white"
+                >
+                  Sign in with Google
+                </button>
+              </div>
             )}
           </div>
         </div>
@@ -280,21 +331,26 @@ export default function HomePage() {
         {activeTab === "discover" ? (
           <DiscoverView
             wishlists={wishlists}
+            settings={settings}
             isSignedIn={Boolean(user)}
-            onRequireSignIn={ensureSignedIn}
+            onRequireSignIn={() => ensureSignedIn("google")}
             getIdToken={getIdToken}
             onSaveProduct={handleSaveDiscoveredProduct}
+            onOpenSettings={() => setSettingsOpen(true)}
           />
         ) : (
           <WishlistsView
             wishlists={wishlists}
             items={items}
+            settings={settings}
             isSignedIn={Boolean(user)}
-            onSignIn={() => ensureSignedIn()}
+            onSignIn={() => ensureSignedIn("google")}
+            getIdToken={getIdToken}
             onCreateList={handleCreateList}
             onUpdateItem={updateWishlistItem}
             onDeleteItem={deleteWishlistItem}
             onOpenDiscover={() => setActiveTab("discover")}
+            onOpenSettings={() => setSettingsOpen(true)}
           />
         )}
       </main>
@@ -339,6 +395,13 @@ export default function HomePage() {
         wishlists={wishlists}
         getIdToken={getIdToken}
         onSave={handleQuickAddSave}
+      />
+
+      <SettingsModal
+        open={settingsOpen}
+        onClose={() => setSettingsOpen(false)}
+        settings={settings}
+        onSave={handleSaveSettings}
       />
     </div>
   );

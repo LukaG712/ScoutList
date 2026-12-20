@@ -4,46 +4,57 @@ import { useState } from "react";
 import {
   Check,
   ExternalLink,
+  Github,
   Loader2,
   Plus,
   Search,
+  Settings2,
   Sparkles,
   ThumbsDown,
   ThumbsUp,
 } from "lucide-react";
+import { AI_PROVIDERS, type ScoutSettings } from "@/lib/ai-providers";
 import type { DiscoveredProduct, DiscoverResponse, Wishlist } from "@/types/wishlist";
 
 interface DiscoverViewProps {
   wishlists: Wishlist[];
+  settings: ScoutSettings;
   isSignedIn: boolean;
   onRequireSignIn: () => Promise<boolean>;
   getIdToken: () => Promise<string | null>;
   onSaveProduct: (product: DiscoveredProduct, wishlistId: string, query: string) => Promise<void>;
+  onOpenSettings: () => void;
 }
 
 const EXAMPLE_PROMPTS = [
   "Best compact EDC flashlight under €80",
   "Best 4K OLED monitor for coding and gaming",
   "Best quiet wireless mechanical keyboard",
-  "Best portable OBD2 scanner for BMW & Audi",
+  "Best open-source self-hosted dashboard",
 ];
 
 export function DiscoverView({
   wishlists,
+  settings,
   isSignedIn,
   onRequireSignIn,
   getIdToken,
   onSaveProduct,
+  onOpenSettings,
 }: DiscoverViewProps) {
   const [query, setQuery] = useState("");
   const [budget, setBudget] = useState("");
   const [currency, setCurrency] = useState("EUR");
+  const [includeGitHubRepos, setIncludeGitHubRepos] = useState(true);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<DiscoverResponse | null>(null);
   const [selectedListId, setSelectedListId] = useState("default");
   const [savedKeys, setSavedKeys] = useState<Record<string, boolean>>({});
   const [savingKey, setSavingKey] = useState<string | null>(null);
+
+  const activeProvider =
+    AI_PROVIDERS.find((p) => p.id === settings.provider) || AI_PROVIDERS[0];
 
   async function runSearch(customQuery?: string) {
     const q = (customQuery ?? query).trim();
@@ -62,6 +73,11 @@ export function DiscoverView({
       return;
     }
 
+    const providerApiKey =
+      settings.provider === "github-models"
+        ? settings.githubToken
+        : settings.apiKeys[settings.provider] || "";
+
     setLoading(true);
     try {
       const res = await fetch("/api/discover", {
@@ -70,7 +86,17 @@ export function DiscoverView({
           "Content-Type": "application/json",
           Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify({ query: q, budget, currency }),
+        body: JSON.stringify({
+          query: q,
+          budget,
+          currency,
+          provider: settings.provider,
+          model: settings.model,
+          apiKey: providerApiKey,
+          customBaseUrl: settings.customBaseUrl,
+          includeGitHubRepos,
+          githubToken: settings.githubToken,
+        }),
       });
 
       const data = await res.json();
@@ -104,15 +130,28 @@ export function DiscoverView({
   return (
     <div className="space-y-6">
       <section className="rounded-2xl border border-zinc-800/90 bg-zinc-900/60 p-4 sm:p-6">
-        <div className="mb-3 flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-indigo-400">
-          <Sparkles className="h-3.5 w-3.5" />
-          <span>AI Product Scout</span>
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-indigo-400">
+            <Sparkles className="h-3.5 w-3.5" />
+            <span>AI Product Scout</span>
+          </div>
+          <button
+            type="button"
+            onClick={onOpenSettings}
+            className="inline-flex items-center gap-1.5 rounded-full border border-zinc-700/80 bg-zinc-950 px-3 py-1 text-[11px] text-zinc-300 transition hover:border-indigo-500/60 hover:text-white"
+          >
+            <Settings2 className="h-3 w-3 text-indigo-400" />
+            <span>
+              {activeProvider.name} · {settings.model}
+            </span>
+          </button>
         </div>
+
         <h1 className="text-xl font-semibold text-zinc-50 sm:text-2xl">
           Find the best gear, then save it in one tap
         </h1>
         <p className="mt-1 text-sm text-zinc-400">
-          Describe what you need and your budget. ScoutList searches live reviews and specs to compare top picks.
+          Search across AI providers (OpenCode, GitHub Models, Gemini, OpenRouter, Groq, or local Ollama) and GitHub repositories.
         </p>
 
         <form
@@ -151,6 +190,16 @@ export function DiscoverView({
               <option value="USD">USD ($)</option>
               <option value="GBP">GBP (£)</option>
             </select>
+            <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-zinc-800 bg-zinc-950/70 px-3 py-2 text-xs text-zinc-300">
+              <input
+                type="checkbox"
+                checked={includeGitHubRepos}
+                onChange={(e) => setIncludeGitHubRepos(e.target.checked)}
+                className="accent-indigo-500"
+              />
+              <Github className="h-3.5 w-3.5" />
+              <span>GitHub repos</span>
+            </label>
             <button
               type="submit"
               disabled={loading || !query.trim()}
@@ -190,9 +239,16 @@ export function DiscoverView({
       {error && (
         <div
           role="alert"
-          className="rounded-xl border border-rose-500/40 bg-rose-950/40 px-4 py-3 text-sm text-rose-200"
+          className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-rose-500/40 bg-rose-950/40 px-4 py-3 text-sm text-rose-200"
         >
-          {error}
+          <span>{error}</span>
+          <button
+            type="button"
+            onClick={onOpenSettings}
+            className="rounded-lg border border-rose-400/40 px-3 py-1 text-xs font-medium hover:bg-rose-900/50"
+          >
+            Open Settings
+          </button>
         </div>
       )}
 

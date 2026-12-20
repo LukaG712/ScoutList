@@ -1,7 +1,13 @@
 "use client";
 
 import { getApp, getApps, initializeApp } from "firebase/app";
-import { getAuth, GoogleAuthProvider, signInWithPopup, signOut } from "firebase/auth";
+import {
+  getAuth,
+  GithubAuthProvider,
+  GoogleAuthProvider,
+  signInWithPopup,
+  signOut,
+} from "firebase/auth";
 import { getFirestore } from "firebase/firestore";
 import firebaseConfig from "../../firebase-applet-config.json";
 
@@ -68,6 +74,19 @@ export async function signInWithGoogle() {
   }
 
   const provider = new GoogleAuthProvider();
+  const result = await signInWithPopup(auth, provider);
+  return result.user;
+}
+
+export async function signInWithGitHub() {
+  const standaloneUrl = new URL(window.location.href);
+  if (standaloneUrl.hostname === "127.0.0.1") {
+    standaloneUrl.hostname = "localhost";
+    window.location.replace(standaloneUrl.toString());
+    return null;
+  }
+
+  const provider = new GithubAuthProvider();
   const result = await signInWithPopup(auth, provider);
   return result.user;
 }
