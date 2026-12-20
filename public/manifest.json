@@ -1,0 +1,18 @@
+{
+  "name": "ScoutList — AI Wishlist",
+  "short_name": "ScoutList",
+  "description": "AI-powered product discovery and personal wishlist manager.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0b0d12",
+  "theme_color": "#0b0d12",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

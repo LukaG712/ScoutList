@@ -1,0 +1,314 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import {
+  ExternalLink,
+  FolderPlus,
+  Search,
+  Sparkles,
+  Trash2,
+} from "lucide-react";
+import type { ItemPriority, ItemStatus, Wishlist, WishlistItem } from "@/types/wishlist";
+
+interface WishlistsViewProps {
+  wishlists: Wishlist[];
+  items: WishlistItem[];
+  isSignedIn: boolean;
+  onSignIn: () => void;
+  onCreateList: (name: string) => Promise<void>;
+  onUpdateItem: (
+    itemId: string,
+    updates: Partial<Pick<WishlistItem, "status" | "priority" | "notes" | "wishlistId">>
+  ) => Promise<void>;
+  onDeleteItem: (itemId: string) => Promise<void>;
+  onOpenDiscover: () => void;
+}
+
+const STATUS_LABELS: Record<ItemStatus, string> = {
+  researching: "Researching",
+  shortlisted: "Shortlisted",
+  decided: "Decided",
+  purchased: "Purchased",
+};
+
+const PRIORITY_BADGE: Record<ItemPriority, string> = {
+  high: "bg-rose-500/15 text-rose-300 border-rose-500/30",
+  medium: "bg-amber-500/15 text-amber-300 border-amber-500/30",
+  low: "bg-zinc-800 text-zinc-300 border-zinc-700",
+};
+
+export function WishlistsView({
+  wishlists,
+  items,
+  isSignedIn,
+  onSignIn,
+  onCreateList,
+  onUpdateItem,
+  onDeleteItem,
+  onOpenDiscover,
+}: WishlistsViewProps) {
+  const [activeListId, setActiveListId] = useState<string>("all");
+  const [statusFilter, setStatusFilter] = useState<string>("all");
+  const [search, setSearch] = useState("");
+  const [newListName, setNewListName] = useState("");
+  const [showNewList, setShowNewList] = useState(false);
+
+  const filteredItems = useMemo(() => {
+    return items.filter((item) => {
+      if (activeListId !== "all" && item.wishlistId !== activeListId) return false;
+      if (statusFilter !== "all" && item.status !== statusFilter) return false;
+      if (search.trim()) {
+        const q = search.toLowerCase();
+        const hay = `${item.title} ${item.description} ${item.notes}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }, [items, activeListId, statusFilter, search]);
+
+  async function handleCreateList(e: React.FormEvent) {
+    e.preventDefault();
+    if (!newListName.trim()) return;
+    await onCreateList(newListName.trim());
+    setNewListName("");
+    setShowNewList(false);
+  }
+
+  if (!isSignedIn) {
+    return (
+      <div className="rounded-2xl border border-zinc-800 bg-zinc-900/50 p-8 text-center">
+        <h2 className="text-lg font-semibold text-zinc-100">Your synced wishlists</h2>
+        <p className="mx-auto mt-2 max-w-md text-sm text-zinc-400">
+          Sign in with Google to save items from AI search or links and keep your wishlists synced across your phone and desktop.
+        </p>
+        <button
+          type="button"
+          onClick={onSignIn}
+          className="mt-5 inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-indigo-500"
+        >
+          Sign in with Google
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setActiveListId("all")}
+            className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition ${
+              activeListId === "all"
+                ? "bg-indigo-600 text-white"
+                : "border border-zinc-800 bg-zinc-900 text-zinc-300 hover:border-zinc-700"
+            }`}
+          >
+            All ({items.length})
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveListId("default")}
+            className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition ${
+              activeListId === "default"
+                ? "bg-indigo-600 text-white"
+                : "border border-zinc-800 bg-zinc-900 text-zinc-300 hover:border-zinc-700"
+            }`}
+          >
+            General
+          </button>
+          {wishlists.map((list) => (
+            <button
+              key={list.id}
+              type="button"
+              onClick={() => setActiveListId(list.id)}
+              className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition ${
+                activeListId === list.id
+                  ? "bg-indigo-600 text-white"
+                  : "border border-zinc-800 bg-zinc-900 text-zinc-300 hover:border-zinc-700"
+              }`}
+            >
+              {list.name}
+            </button>
+          ))}
+          <button
+            type="button"
+            onClick={() => setShowNewList((v) => !v)}
+            className="inline-flex items-center gap-1 rounded-full border border-dashed border-zinc-700 px-3 py-1.5 text-xs text-zinc-400 transition hover:border-zinc-500 hover:text-zinc-200"
+          >
+            <FolderPlus className="h-3.5 w-3.5" />
+            <span>New List</span>
+          </button>
+        </div>
+      </div>
+
+      {showNewList && (
+        <form onSubmit={handleCreateList} className="flex gap-2">
+          <input
+            type="text"
+            value={newListName}
+            onChange={(e) => setNewListName(e.target.value)}
+            placeholder="List name (e.g. Garage, Tech & Lab, EDC)"
+            className="flex-1 rounded-xl border border-zinc-700 bg-zinc-950 px-3.5 py-2 text-sm text-zinc-100 placeholder:text-zinc-500 focus:border-indigo-500 focus:outline-none"
+          />
+          <button
+            type="submit"
+            className="rounded-xl bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-500"
+          >
+            Create
+          </button>
+        </form>
+      )}
+
+      <div className="flex flex-col gap-2 sm:flex-row">
+        <div className="relative flex-1">
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Filter saved items..."
+            className="w-full rounded-xl border border-zinc-800 bg-zinc-950/70 py-2 pl-9 pr-3 text-sm text-zinc-100 placeholder:text-zinc-500 focus:border-indigo-500 focus:outline-none"
+          />
+        </div>
+        <select
+          value={statusFilter}
+          onChange={(e) => setStatusFilter(e.target.value)}
+          aria-label="Filter by status"
+          className="rounded-xl border border-zinc-800 bg-zinc-950/70 px-3 py-2 text-sm text-zinc-200 focus:border-indigo-500 focus:outline-none"
+        >
+          <option value="all">All statuses</option>
+          <option value="researching">Researching</option>
+          <option value="shortlisted">Shortlisted</option>
+          <option value="decided">Decided</option>
+          <option value="purchased">Purchased</option>
+        </select>
+      </div>
+
+      {filteredItems.length === 0 ? (
+        <div className="rounded-2xl border border-zinc-800/80 bg-zinc-900/30 p-8 text-center">
+          <p className="text-sm text-zinc-400">
+            No items match this filter yet.
+          </p>
+          <button
+            type="button"
+            onClick={onOpenDiscover}
+            className="mt-3 inline-flex items-center gap-1.5 rounded-xl bg-zinc-800 px-4 py-2 text-xs font-medium text-zinc-200 hover:bg-zinc-700"
+          >
+            <Sparkles className="h-3.5 w-3.5 text-indigo-400" />
+            <span>Discover products with AI</span>
+          </button>
+        </div>
+      ) : (
+        <div className="grid gap-3 md:grid-cols-2">
+          {filteredItems.map((item) => (
+            <article
+              key={item.id}
+              className="flex flex-col justify-between rounded-2xl border border-zinc-800 bg-zinc-900/60 p-4"
+            >
+              <div className="space-y-2.5">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span
+                        className={`rounded-full border px-2 py-0.5 text-[10px] font-medium uppercase ${PRIORITY_BADGE[item.priority]}`}
+                      >
+                        {item.priority}
+                      </span>
+                      {item.aiGenerated && (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-indigo-500/15 px-2 py-0.5 text-[10px] font-medium text-indigo-300">
+                          <Sparkles className="h-2.5 w-2.5" />
+                          AI Pick
+                        </span>
+                      )}
+                    </div>
+                    <h3 className="mt-1.5 truncate text-base font-semibold text-zinc-100">
+                      {item.title}
+                    </h3>
+                  </div>
+                  {item.priceEstimate && (
+                    <span className="shrink-0 rounded-lg border border-zinc-800 bg-zinc-950 px-2.5 py-1 text-xs font-semibold text-emerald-300">
+                      {item.priceEstimate}
+                    </span>
+                  )}
+                </div>
+
+                {item.description && (
+                  <p className="line-clamp-2 text-xs leading-relaxed text-zinc-400">
+                    {item.description}
+                  </p>
+                )}
+
+                <textarea
+                  defaultValue={item.notes}
+                  onBlur={(e) => {
+                    if (e.target.value !== item.notes) {
+                      onUpdateItem(item.id, { notes: e.target.value });
+                    }
+                  }}
+                  placeholder="Add notes..."
+                  rows={2}
+                  className="w-full resize-none rounded-xl border border-zinc-800/80 bg-zinc-950/60 px-3 py-2 text-xs text-zinc-200 placeholder:text-zinc-600 focus:border-indigo-500 focus:outline-none"
+                />
+              </div>
+
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-zinc-800/80 pt-3">
+                <div className="flex items-center gap-2">
+                  <select
+                    value={item.status}
+                    onChange={(e) =>
+                      onUpdateItem(item.id, { status: e.target.value as ItemStatus })
+                    }
+                    aria-label="Item status"
+                    className="rounded-lg border border-zinc-800 bg-zinc-950 px-2 py-1 text-xs text-zinc-200 focus:border-indigo-500 focus:outline-none"
+                  >
+                    {Object.entries(STATUS_LABELS).map(([val, label]) => (
+                      <option key={val} value={val}>
+                        {label}
+                      </option>
+                    ))}
+                  </select>
+                  <select
+                    value={item.priority}
+                    onChange={(e) =>
+                      onUpdateItem(item.id, { priority: e.target.value as ItemPriority })
+                    }
+                    aria-label="Item priority"
+                    className="rounded-lg border border-zinc-800 bg-zinc-950 px-2 py-1 text-xs text-zinc-200 focus:border-indigo-500 focus:outline-none"
+                  >
+                    <option value="high">High</option>
+                    <option value="medium">Medium</option>
+                    <option value="low">Low</option>
+                  </select>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  {item.url && (
+                    <a
+                      href={item.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="rounded-lg p-1.5 text-zinc-400 transition hover:bg-zinc-800 hover:text-zinc-100"
+                      title="Open link"
+                    >
+                      <ExternalLink className="h-4 w-4" />
+                    </a>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => onDeleteItem(item.id)}
+                    className="rounded-lg p-1.5 text-zinc-500 transition hover:bg-rose-950/60 hover:text-rose-300"
+                    title="Delete item"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </button>
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}

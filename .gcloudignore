@@ -1,0 +1,4 @@
+.git/
+.env*
+.next/cache/
+*.log

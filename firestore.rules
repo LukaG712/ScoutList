@@ -1,0 +1,93 @@
+rules_version = '2';
+
+// Assumed Data Model:
+// - Collection wishlists (ID: auto) -> ownerId: string (<=128, immutable), name: string (1..80), icon: string (optional, <=32), createdAt: string (<=64, immutable)
+// - Collection wishlistItems (ID: auto) -> ownerId: string (<=128, immutable), wishlistId: string (1..128), title: string (1..160), description: string (<=1000), priceEstimate: string (<=60), status: enum, priority: enum, url: string (<=2048), imageUrl: string (<=2048), pros: list (<=8), cons: list (<=8), specs: list (<=10), notes: string (<=2000), aiGenerated: bool, sourceQuery: string (<=300), createdAt: string (<=64, immutable), updatedAt: string (<=64)
+// Access Matrix:
+// - wishlists -> get/list/delete: owner (resource.data.ownerId == request.auth.uid); create: authenticated owner; update: owner (ownerId, createdAt immutable)
+// - wishlistItems -> get/list/delete: owner (resource.data.ownerId == request.auth.uid); create: authenticated owner; update: owner (ownerId, createdAt immutable)
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function hasRequiredFields(data, fields) {
+      return data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(data, fields) {
+      return data.keys().hasOnly(fields);
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function isValidUrlOrEmpty(url) {
+      return url is string
+        && url.size() <= 2048
+        && (url == '' || url.matches("^https://.*") || url.matches("^http://.*"));
+    }
+
+    function isValidWishlist(data) {
+      return hasRequiredFields(data, ['ownerId', 'name', 'createdAt'])
+        && hasOnlyAllowedFields(data, ['ownerId', 'name', 'icon', 'createdAt'])
+        && data.ownerId is string && data.ownerId.size() > 0 && data.ownerId.size() <= 128
+        && data.name is string && data.name.size() > 0 && data.name.size() <= 80
+        && data.createdAt is string && data.createdAt.size() > 0 && data.createdAt.size() <= 64
+        && (!('icon' in data) || (data.icon is string && data.icon.size() <= 32));
+    }
+
+    function isValidWishlistItem(data) {
+      return hasRequiredFields(data, ['ownerId', 'wishlistId', 'title', 'status', 'priority', 'createdAt', 'updatedAt'])
+        && hasOnlyAllowedFields(data, [
+          'ownerId', 'wishlistId', 'title', 'description', 'priceEstimate',
+          'status', 'priority', 'url', 'imageUrl', 'pros', 'cons', 'specs',
+          'notes', 'aiGenerated', 'sourceQuery', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId.size() > 0 && data.ownerId.size() <= 128
+        && data.wishlistId is string && data.wishlistId.size() > 0 && data.wishlistId.size() <= 128
+        && data.title is string && data.title.size() > 0 && data.title.size() <= 160
+        && (!('description' in data) || (data.description is string && data.description.size() <= 1000))
+        && (!('priceEstimate' in data) || (data.priceEstimate is string && data.priceEstimate.size() <= 60))
+        && data.status in ['researching', 'shortlisted', 'decided', 'purchased']
+        && data.priority in ['high', 'medium', 'low']
+        && (!('url' in data) || isValidUrlOrEmpty(data.url))
+        && (!('imageUrl' in data) || isValidUrlOrEmpty(data.imageUrl))
+        && (!('pros' in data) || (data.pros is list && data.pros.size() <= 8))
+        && (!('cons' in data) || (data.cons is list && data.cons.size() <= 8))
+        && (!('specs' in data) || (data.specs is list && data.specs.size() <= 10))
+        && (!('notes' in data) || (data.notes is string && data.notes.size() <= 2000))
+        && (!('aiGenerated' in data) || data.aiGenerated is bool)
+        && (!('sourceQuery' in data) || (data.sourceQuery is string && data.sourceQuery.size() <= 300))
+        && data.createdAt is string && data.createdAt.size() > 0 && data.createdAt.size() <= 64
+        && data.updatedAt is string && data.updatedAt.size() > 0 && data.updatedAt.size() <= 64;
+    }
+
+    match /wishlists/{wishlistId} {
+      allow get, list: if isAuthenticated() && resource.data.ownerId == request.auth.uid;
+      allow create: if isAuthenticated()
+        && request.resource.data.ownerId == request.auth.uid
+        && isValidWishlist(request.resource.data);
+      allow update: if isAuthenticated()
+        && resource.data.ownerId == request.auth.uid
+        && isValidWishlist(request.resource.data)
+        && areImmutableFieldsUnchanged(['ownerId', 'createdAt']);
+      allow delete: if isAuthenticated() && resource.data.ownerId == request.auth.uid;
+    }
+
+    match /wishlistItems/{itemId} {
+      allow get, list: if isAuthenticated() && resource.data.ownerId == request.auth.uid;
+      allow create: if isAuthenticated()
+        && request.resource.data.ownerId == request.auth.uid
+        && isValidWishlistItem(request.resource.data);
+      allow update: if isAuthenticated()
+        && resource.data.ownerId == request.auth.uid
+        && isValidWishlistItem(request.resource.data)
+        && areImmutableFieldsUnchanged(['ownerId', 'createdAt']);
+      allow delete: if isAuthenticated() && resource.data.ownerId == request.auth.uid;
+    }
+  }
+}

@@ -1,0 +1,131 @@
+{
+  "entities": {
+    "Wishlist": {
+      "title": "Wishlist",
+      "description": "A user-owned wishlist folder or category.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the wishlist owner.",
+          "maxLength": 128
+        },
+        "name": {
+          "type": "string",
+          "description": "Display name of the wishlist.",
+          "maxLength": 80
+        },
+        "icon": {
+          "type": "string",
+          "description": "Optional icon identifier.",
+          "maxLength": 32
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "ISO-8601 creation timestamp.",
+          "maxLength": 64
+        }
+      },
+      "required": ["ownerId", "name", "createdAt"]
+    },
+    "WishlistItem": {
+      "title": "Wishlist Item",
+      "description": "A product or item saved to a user's wishlist.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the item owner.",
+          "maxLength": 128
+        },
+        "wishlistId": {
+          "type": "string",
+          "description": "Target wishlist ID or 'default'.",
+          "maxLength": 128
+        },
+        "title": {
+          "type": "string",
+          "description": "Product name or title.",
+          "maxLength": 160
+        },
+        "description": {
+          "type": "string",
+          "description": "Short summary of the product.",
+          "maxLength": 1000
+        },
+        "priceEstimate": {
+          "type": "string",
+          "description": "Estimated price string (e.g. '€129').",
+          "maxLength": 60
+        },
+        "status": {
+          "type": "string",
+          "description": "Decision status: researching, shortlisted, decided, or purchased.",
+          "pattern": "^(researching|shortlisted|decided|purchased)$"
+        },
+        "priority": {
+          "type": "string",
+          "description": "Priority level: high, medium, or low.",
+          "pattern": "^(high|medium|low)$"
+        },
+        "url": {
+          "type": "string",
+          "description": "Product or source URL.",
+          "maxLength": 2048
+        },
+        "imageUrl": {
+          "type": "string",
+          "description": "Optional product image URL.",
+          "maxLength": 2048
+        },
+        "pros": {
+          "type": "array",
+          "description": "Key advantages."
+        },
+        "cons": {
+          "type": "array",
+          "description": "Key trade-offs."
+        },
+        "specs": {
+          "type": "array",
+          "description": "Notable specifications."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Personal notes.",
+          "maxLength": 2000
+        },
+        "aiGenerated": {
+          "type": "boolean",
+          "description": "Whether the item was discovered via AI search."
+        },
+        "sourceQuery": {
+          "type": "string",
+          "description": "Original AI search query if applicable.",
+          "maxLength": 300
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "ISO-8601 creation timestamp.",
+          "maxLength": 64
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "ISO-8601 update timestamp.",
+          "maxLength": 64
+        }
+      },
+      "required": ["ownerId", "wishlistId", "title", "status", "priority", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/wishlists/{wishlistId}": {
+      "schema": "Wishlist",
+      "description": "User-owned wishlist collections."
+    },
+    "/wishlistItems/{itemId}": {
+      "schema": "WishlistItem",
+      "description": "User-owned wishlist items."
+    }
+  }
+}
