@@ -27,7 +27,7 @@ async function searchGitHubRepos(query: string, githubToken?: string): Promise<D
   try {
     const headers: Record<string, string> = {
       Accept: "application/vnd.github+json",
-      "User-Agent": "ScoutList-Wishlist/1.0",
+      "User-Agent": "ScoutList/1.0",
     };
     if (githubToken) {
       headers.Authorization = `Bearer ${githubToken}`;

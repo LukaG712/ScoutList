@@ -100,7 +100,7 @@ export async function POST(req: NextRequest) {
   const headers = {
     Authorization: `Bearer ${token}`,
     Accept: "application/vnd.github+json",
-    "User-Agent": "ScoutList-Wishlist/1.0",
+    "User-Agent": "ScoutList/1.0",
     "Content-Type": "application/json",
   };
 

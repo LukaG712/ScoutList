@@ -2,7 +2,7 @@
 
 Standalone Workbench software project (outside the Orthese family) for AI-assisted product discovery, GitHub repo scouting, and personal wishlist management across mobile and desktop.
 
-- **Repository:** [LukaG712/wishlist](https://github.com/LukaG712/wishlist) (submodule at `software/wishlist/` in Workbench)
+- **Repository:** [LukaG712/ScoutList](https://github.com/LukaG712/ScoutList) (submodule at `software/scoutlist/` in Workbench)
 - **Live URL:** https://scoutlist-575731071064.europe-west2.run.app
 - **Supported Platforms:** Modern desktop & mobile browsers (installable PWA on iOS Safari and Android Chrome)
 
