@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import rehypeHighlight from "rehype-highlight";
@@ -226,7 +226,7 @@ export function MarkdownReaderView({
   onOpenSettings,
 }: MarkdownReaderViewProps) {
   const [repo, setRepo] = useState("LukaG712/MySpace");
-  const [branch, setBranch] = useState("");
+  const branch = "";
   const [currentDir, setCurrentDir] = useState("");
   const [entries, setEntries] = useState<RepoEntry[]>([]);
   const [userRepos, setUserRepos] = useState<RepoMeta[]>([]);
@@ -241,6 +241,12 @@ export function MarkdownReaderView({
   const [wideWidth, setWideWidth] = useState(false);
   const [showSidebar, setShowSidebar] = useState(true);
   const [showToc, setShowToc] = useState(false);
+
+  useEffect(() => {
+    if (window.innerWidth < 768) {
+      setShowSidebar(false);
+    }
+  }, []);
 
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -784,15 +790,15 @@ export function MarkdownReaderView({
                   value={markdown}
                   onChange={(e) => setMarkdown(e.target.value)}
                   spellCheck={false}
-                  className="min-h-[65vh] w-full flex-1 resize-none bg-transparent p-4 font-mono text-xs leading-6 text-zinc-200 focus:outline-none"
+                  className="min-h-[38vh] w-full flex-1 resize-none bg-transparent p-4 font-mono text-xs leading-6 text-zinc-200 focus:outline-none lg:min-h-[65vh]"
                 />
               </div>
             )}
 
             {(viewMode === "reader" || viewMode === "split") && (
-              <article className="rounded-2xl border border-zinc-800/90 bg-zinc-900/40 p-5 sm:p-8">
+              <article className="rounded-2xl border border-zinc-800/90 bg-zinc-900/40 p-4 sm:p-8">
                 <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800/80 pb-3 text-xs text-zinc-400">
-                  <span className="font-medium text-zinc-200">
+                  <span className="break-all font-medium text-zinc-200">
                     {activeFilePath ? `${repo}/${activeFilePath}` : fileTitle}
                   </span>
                   {Object.keys(meta).length > 0 && (
@@ -812,7 +818,7 @@ export function MarkdownReaderView({
                 <div
                   className={`${fontClass} ${sizeClass} ${
                     wideWidth || viewMode === "split" ? "max-w-none" : "mx-auto max-w-[68ch]"
-                  } text-zinc-200`}
+                  } break-words text-zinc-200`}
                 >
                   <ReactMarkdown
                     remarkPlugins={[remarkGfm]}

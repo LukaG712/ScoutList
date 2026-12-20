@@ -59,6 +59,9 @@ export default function HomePage() {
 
   useEffect(() => {
     setIsEmbedded(window.self !== window.top);
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("/sw.js").catch(() => {});
+    }
     try {
       const saved = localStorage.getItem(SETTINGS_STORAGE_KEY);
       if (saved) {
@@ -207,7 +210,7 @@ export default function HomePage() {
   }
 
   return (
-    <div className="min-h-screen pb-24 md:pb-12">
+    <div className="min-h-screen overflow-x-hidden pb-28 md:pb-12">
       <header className="sticky top-0 z-30 border-b border-zinc-800/80 bg-[#0b0d12]/85 backdrop-blur-md">
         <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3 sm:px-6">
           <div className="flex items-center gap-3">
@@ -381,7 +384,7 @@ export default function HomePage() {
       </main>
 
       {/* Mobile bottom navigation */}
-      <nav className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-around border-t border-zinc-800 bg-[#0b0d12]/95 px-2 py-2 backdrop-blur-md md:hidden">
+      <nav className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-around border-t border-zinc-800 bg-[#0b0d12]/95 px-2 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] backdrop-blur-md md:hidden">
         <button
           type="button"
           onClick={() => setActiveTab("discover")}
