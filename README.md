@@ -4,6 +4,7 @@ Standalone Workbench software project (outside the Orthese family) for **100% on
 
 - **Repository:** [LukaG712/ScoutList](https://github.com/LukaG712/ScoutList) (submodule at `software/scoutlist/` in Workbench)
 - **Platforms:** **Android APK** (built with Capacitor) + static web bundle (`out/`)
+- **Roadmap / Open Work:** [TODO.md](TODO.md)
 
 ## Architecture (100% On-Device)
 
