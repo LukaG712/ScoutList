@@ -21,6 +21,8 @@ import {
   Lightbulb,
   ListTree,
   Loader2,
+  Maximize2,
+  Minimize2,
   Plus,
   RefreshCw,
   Save,
@@ -241,6 +243,7 @@ export function MarkdownReaderView({
   const [wideWidth, setWideWidth] = useState(false);
   const [showSidebar, setShowSidebar] = useState(true);
   const [showToc, setShowToc] = useState(false);
+  const [zenMode, setZenMode] = useState(false);
 
   useEffect(() => {
     if (window.innerWidth < 768) {
@@ -444,27 +447,39 @@ export function MarkdownReaderView({
   const fontClass =
     fontStyle === "serif" ? "font-serif" : fontStyle === "mono" ? "font-mono" : "font-sans";
   const sizeClass =
-    fontSize === "sm" ? "text-sm leading-6" : fontSize === "lg" ? "text-lg leading-8" : "text-[15px] leading-7";
+    fontSize === "sm" ? "text-sm leading-7" : fontSize === "lg" ? "text-lg leading-9" : "text-[16px] leading-[1.8]";
 
   return (
-    <div className="space-y-4">
+    <div className={zenMode ? "fixed inset-0 z-50 overflow-y-auto bg-[#111110] px-4 py-8 sm:px-8" : "space-y-4"}>
+      {zenMode && (
+        <button
+          type="button"
+          onClick={() => setZenMode(false)}
+          className="fixed right-5 top-5 z-50 inline-flex items-center gap-1.5 rounded-full border border-stone-800 bg-[#181816]/90 px-3.5 py-1.5 text-xs text-stone-300 backdrop-blur-md transition hover:border-[#7c9a82] hover:text-stone-100"
+        >
+          <Minimize2 className="h-3.5 w-3.5" />
+          <span>Exit Focus</span>
+        </button>
+      )}
+
       {/* Top Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-zinc-800 bg-zinc-900/70 p-3">
+      {!zenMode && (
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-stone-800/60 bg-[#181816]/80 p-3">
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => setShowSidebar((v) => !v)}
             className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-medium transition ${
               showSidebar
-                ? "border-indigo-500/60 bg-indigo-600/20 text-indigo-200"
-                : "border-zinc-700 bg-zinc-950 text-zinc-300"
+                ? "border-[#7c9a82]/60 bg-[#5d7a64]/20 text-[#b7d1bc]"
+                : "border-stone-800 bg-[#121210] text-stone-300"
             }`}
           >
             <FolderOpen className="h-3.5 w-3.5" />
             <span>Files</span>
           </button>
 
-          <div className="flex items-center rounded-xl border border-zinc-800 bg-zinc-950 p-0.5">
+          <div className="flex items-center rounded-xl border border-stone-800 bg-[#121210] p-0.5">
             {(
               [
                 ["reader", "Reader", Eye],
@@ -478,8 +493,8 @@ export function MarkdownReaderView({
                 onClick={() => setViewMode(mode)}
                 className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-medium transition ${
                   viewMode === mode
-                    ? "bg-indigo-600 text-white"
-                    : "text-zinc-400 hover:text-zinc-100"
+                    ? "bg-[#5d7a64] text-stone-50"
+                    : "text-stone-400 hover:text-stone-100"
                 }`}
               >
                 <Icon className="h-3.5 w-3.5" />
@@ -493,13 +508,23 @@ export function MarkdownReaderView({
             onClick={() => setShowToc((v) => !v)}
             className={`inline-flex items-center gap-1 rounded-xl border px-2.5 py-1.5 text-xs transition ${
               showToc
-                ? "border-indigo-500/60 bg-indigo-600/20 text-indigo-200"
-                : "border-zinc-800 bg-zinc-950 text-zinc-300 hover:border-zinc-700"
+                ? "border-[#7c9a82]/60 bg-[#5d7a64]/20 text-[#b7d1bc]"
+                : "border-stone-800 bg-[#121210] text-stone-300 hover:border-stone-700"
             }`}
             title="Table of Contents"
           >
             <ListTree className="h-3.5 w-3.5" />
             <span className="hidden sm:inline">Outline ({headings.length})</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setZenMode(true)}
+            className="inline-flex items-center gap-1 rounded-xl border border-stone-800 bg-[#121210] px-2.5 py-1.5 text-xs text-stone-300 transition hover:border-[#7c9a82]/60 hover:text-stone-100"
+            title="Distraction-free Zen Focus mode"
+          >
+            <Maximize2 className="h-3.5 w-3.5" />
+            <span className="hidden sm:inline">Focus</span>
           </button>
         </div>
 
@@ -550,7 +575,7 @@ export function MarkdownReaderView({
               type="button"
               disabled={saving}
               onClick={handleSaveToGitHub}
-              className="inline-flex items-center gap-1 rounded-xl bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-indigo-500 disabled:opacity-50"
+              className="inline-flex items-center gap-1 rounded-xl bg-[#5d7a64] px-3 py-1.5 text-xs font-medium text-stone-50 hover:bg-[#6b8b73] disabled:opacity-50"
             >
               {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />}
               <span>Save</span>
@@ -558,6 +583,7 @@ export function MarkdownReaderView({
           )}
         </div>
       </div>
+      )}
 
       {error && (
         <div
@@ -586,7 +612,7 @@ export function MarkdownReaderView({
 
       <div className="flex flex-col gap-4 md:flex-row">
         {/* Sidebar: Repo & File Browser */}
-        {showSidebar && (
+        {!zenMode && showSidebar && (
           <aside className="w-full shrink-0 space-y-3 rounded-2xl border border-zinc-800 bg-zinc-900/60 p-3.5 md:w-72">
             <div className="flex items-center justify-between">
               <span className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-zinc-400">
@@ -756,9 +782,9 @@ export function MarkdownReaderView({
 
         {/* Main Reader / Editor Surface */}
         <div className="min-w-0 flex-1 space-y-4">
-          {showToc && headings.length > 0 && (
-            <div className="rounded-2xl border border-zinc-800 bg-zinc-900/50 p-4">
-              <div className="mb-2 text-xs font-semibold uppercase tracking-wider text-zinc-400">
+          {!zenMode && showToc && headings.length > 0 && (
+            <div className="rounded-2xl border border-stone-800/60 bg-[#181816]/70 p-4">
+              <div className="mb-2 text-xs font-medium uppercase tracking-wider text-stone-400">
                 Table of Contents
               </div>
               <ul className="space-y-1 text-xs">
@@ -766,7 +792,7 @@ export function MarkdownReaderView({
                   <li key={i} style={{ paddingLeft: `${(h.level - 1) * 14}px` }}>
                     <a
                       href={`#${h.id}`}
-                      className="text-zinc-300 transition hover:text-indigo-300"
+                      className="text-stone-300 transition hover:text-[#9bb8a1]"
                     >
                       {h.text}
                     </a>
@@ -782,22 +808,28 @@ export function MarkdownReaderView({
             }`}
           >
             {(viewMode === "raw" || viewMode === "split") && (
-              <div className="flex flex-col overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-950">
-                <div className="border-b border-zinc-800 px-4 py-2 text-xs font-medium text-zinc-400">
+              <div className="flex flex-col overflow-hidden rounded-3xl border border-stone-800/60 bg-[#141412]">
+                <div className="border-b border-stone-800/60 px-4 py-2.5 text-xs font-medium text-stone-400">
                   {fileTitle} — Markdown Source
                 </div>
                 <textarea
                   value={markdown}
                   onChange={(e) => setMarkdown(e.target.value)}
                   spellCheck={false}
-                  className="min-h-[38vh] w-full flex-1 resize-none bg-transparent p-4 font-mono text-xs leading-6 text-zinc-200 focus:outline-none lg:min-h-[65vh]"
+                  className="min-h-[38vh] w-full flex-1 resize-none bg-transparent p-4 font-mono text-xs leading-6 text-stone-200 focus:outline-none lg:min-h-[65vh]"
                 />
               </div>
             )}
 
             {(viewMode === "reader" || viewMode === "split") && (
-              <article className="rounded-2xl border border-zinc-800/90 bg-zinc-900/40 p-4 sm:p-8">
-                <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800/80 pb-3 text-xs text-zinc-400">
+              <article
+                className={
+                  zenMode
+                    ? "mx-auto w-full max-w-3xl py-4"
+                    : "rounded-3xl border border-stone-800/50 bg-[#181816]/60 p-5 sm:p-9"
+                }
+              >
+                <div className="mb-5 flex flex-wrap items-center justify-between gap-2 border-b border-stone-800/50 pb-3.5 text-xs text-stone-400">
                   <span className="break-all font-medium text-zinc-200">
                     {activeFilePath ? `${repo}/${activeFilePath}` : fileTitle}
                   </span>

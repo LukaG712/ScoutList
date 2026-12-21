@@ -1,11 +1,11 @@
 {
-  "name": "ScoutList — AI Wishlist",
+  "name": "ScoutList — AI Wishlist & Reader",
   "short_name": "ScoutList",
-  "description": "AI-powered product discovery and personal wishlist manager.",
+  "description": "Calm AI product discovery, personal wishlists, and Markdown reader.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0b0d12",
-  "theme_color": "#0b0d12",
+  "background_color": "#111110",
+  "theme_color": "#111110",
   "orientation": "portrait-primary",
   "icons": [
     {

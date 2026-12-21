@@ -101,36 +101,36 @@ export function QuickAddModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-0 backdrop-blur-sm sm:items-center sm:p-4">
-      <div className="w-full max-w-lg rounded-t-2xl border border-zinc-800 bg-zinc-900 p-5 shadow-2xl sm:rounded-2xl">
-        <div className="flex items-center justify-between border-b border-zinc-800 pb-3">
-          <h2 className="text-base font-semibold text-zinc-100">Quick Add Item</h2>
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 p-0 backdrop-blur-md transition-opacity duration-300 sm:items-center sm:p-4">
+      <div className="w-full max-w-lg rounded-t-3xl border border-stone-800/70 bg-[#181816] p-6 shadow-2xl sm:rounded-3xl">
+        <div className="flex items-center justify-between border-b border-stone-800/60 pb-3.5">
+          <h2 className="text-base font-medium tracking-tight text-stone-100">Quick Add Item</h2>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-1 text-zinc-400 hover:bg-zinc-800 hover:text-zinc-100"
+            className="rounded-xl p-1.5 text-stone-400 transition hover:bg-stone-800/70 hover:text-stone-100"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="mt-4 space-y-3">
+        <form onSubmit={handleSubmit} className="mt-4 space-y-3.5">
           <div className="flex gap-2">
             <div className="relative flex-1">
-              <Link2 className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
+              <Link2 className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-500" />
               <input
                 type="url"
                 value={url}
                 onChange={(e) => setUrl(e.target.value)}
                 placeholder="Paste product URL (optional)"
-                className="w-full rounded-xl border border-zinc-800 bg-zinc-950 py-2 pl-9 pr-3 text-sm text-zinc-100 placeholder:text-zinc-500 focus:border-indigo-500 focus:outline-none"
+                className="w-full rounded-2xl border border-stone-800/80 bg-[#121210] py-2.5 pl-10 pr-3 text-sm text-stone-100 placeholder:text-stone-500 focus:border-[#7c9a82] focus:outline-none"
               />
             </div>
             <button
               type="button"
               onClick={handleExtractUrl}
               disabled={extracting || !url.trim()}
-              className="rounded-xl border border-zinc-700 bg-zinc-800 px-3 py-2 text-xs font-medium text-zinc-200 hover:bg-zinc-700 disabled:opacity-50"
+              className="rounded-2xl border border-stone-700/70 bg-stone-800/70 px-3.5 py-2 text-xs font-medium text-stone-200 transition hover:bg-stone-800 disabled:opacity-50"
             >
               {extracting ? <Loader2 className="h-4 w-4 animate-spin" /> : "Auto-fill"}
             </button>
@@ -142,21 +142,21 @@ export function QuickAddModal({
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="Product name"
-            className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3.5 py-2 text-sm text-zinc-100 placeholder:text-zinc-500 focus:border-indigo-500 focus:outline-none"
+            className="w-full rounded-2xl border border-stone-800/80 bg-[#121210] px-4 py-2.5 text-sm text-stone-100 placeholder:text-stone-500 focus:border-[#7c9a82] focus:outline-none"
           />
 
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-2 gap-2.5">
             <input
               type="text"
               value={priceEstimate}
               onChange={(e) => setPriceEstimate(e.target.value)}
               placeholder="Price (e.g. €149)"
-              className="rounded-xl border border-zinc-800 bg-zinc-950 px-3.5 py-2 text-sm text-zinc-100 placeholder:text-zinc-500 focus:border-indigo-500 focus:outline-none"
+              className="rounded-2xl border border-stone-800/80 bg-[#121210] px-4 py-2.5 text-sm text-stone-100 placeholder:text-stone-500 focus:border-[#7c9a82] focus:outline-none"
             />
             <select
               value={wishlistId}
               onChange={(e) => setWishlistId(e.target.value)}
-              className="rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-zinc-200 focus:border-indigo-500 focus:outline-none"
+              className="rounded-2xl border border-stone-800/80 bg-[#121210] px-3.5 py-2.5 text-sm text-stone-200 focus:border-[#7c9a82] focus:outline-none"
             >
               <option value="default">General Wishlist</option>
               {wishlists.map((w) => (
@@ -167,11 +167,11 @@ export function QuickAddModal({
             </select>
           </div>
 
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-2 gap-2.5">
             <select
               value={status}
               onChange={(e) => setStatus(e.target.value as ItemStatus)}
-              className="rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-zinc-200 focus:border-indigo-500 focus:outline-none"
+              className="rounded-2xl border border-stone-800/80 bg-[#121210] px-3.5 py-2.5 text-sm text-stone-200 focus:border-[#7c9a82] focus:outline-none"
             >
               <option value="researching">Researching</option>
               <option value="shortlisted">Shortlisted</option>
@@ -181,7 +181,7 @@ export function QuickAddModal({
             <select
               value={priority}
               onChange={(e) => setPriority(e.target.value as ItemPriority)}
-              className="rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-zinc-200 focus:border-indigo-500 focus:outline-none"
+              className="rounded-2xl border border-stone-800/80 bg-[#121210] px-3.5 py-2.5 text-sm text-stone-200 focus:border-[#7c9a82] focus:outline-none"
             >
               <option value="high">High Priority</option>
               <option value="medium">Medium Priority</option>
@@ -194,7 +194,7 @@ export function QuickAddModal({
             onChange={(e) => setDescription(e.target.value)}
             placeholder="Short summary (optional)"
             rows={2}
-            className="w-full resize-none rounded-xl border border-zinc-800 bg-zinc-950 px-3.5 py-2 text-sm text-zinc-100 placeholder:text-zinc-500 focus:border-indigo-500 focus:outline-none"
+            className="w-full resize-none rounded-2xl border border-stone-800/80 bg-[#121210] px-4 py-2.5 text-sm text-stone-100 placeholder:text-stone-500 focus:border-[#7c9a82] focus:outline-none"
           />
 
           <textarea
@@ -202,7 +202,7 @@ export function QuickAddModal({
             onChange={(e) => setNotes(e.target.value)}
             placeholder="Personal notes (optional)"
             rows={2}
-            className="w-full resize-none rounded-xl border border-zinc-800 bg-zinc-950 px-3.5 py-2 text-sm text-zinc-100 placeholder:text-zinc-500 focus:border-indigo-500 focus:outline-none"
+            className="w-full resize-none rounded-2xl border border-stone-800/80 bg-[#121210] px-4 py-2.5 text-sm text-stone-100 placeholder:text-stone-500 focus:border-[#7c9a82] focus:outline-none"
           />
 
           {error && (
@@ -215,14 +215,14 @@ export function QuickAddModal({
             <button
               type="button"
               onClick={onClose}
-              className="rounded-xl border border-zinc-700 px-4 py-2 text-sm text-zinc-300 hover:bg-zinc-800"
+              className="rounded-2xl border border-stone-700/70 px-4 py-2 text-sm text-stone-300 transition hover:bg-stone-800/70"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2 text-sm font-medium text-white hover:bg-indigo-500 disabled:opacity-50"
+              className="inline-flex items-center gap-2 rounded-2xl bg-[#5d7a64] px-5 py-2 text-sm font-medium text-stone-50 transition hover:bg-[#6b8b73] disabled:opacity-50"
             >
               {saving && <Loader2 className="h-4 w-4 animate-spin" />}
               <span>Save Item</span>

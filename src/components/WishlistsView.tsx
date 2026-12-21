@@ -136,15 +136,15 @@ export function WishlistsView({
 
   if (!isSignedIn) {
     return (
-      <div className="rounded-2xl border border-zinc-800 bg-zinc-900/50 p-8 text-center">
-        <h2 className="text-lg font-semibold text-zinc-100">Your synced wishlists</h2>
-        <p className="mx-auto mt-2 max-w-md text-sm text-zinc-400">
+      <div className="rounded-3xl border border-stone-800/60 bg-[#181816]/70 p-8 text-center">
+        <h2 className="text-lg font-medium text-stone-100">Your synced wishlists</h2>
+        <p className="mx-auto mt-2 max-w-md text-sm text-stone-400">
           Sign in to save items from AI search or links and keep your wishlists synced across your phone and desktop.
         </p>
         <button
           type="button"
           onClick={onSignIn}
-          className="mt-5 inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-indigo-500"
+          className="mt-5 inline-flex items-center gap-2 rounded-2xl bg-[#5d7a64] px-5 py-2.5 text-sm font-medium text-stone-50 transition hover:bg-[#6b8b73]"
         >
           Sign in to continue
         </button>
@@ -161,8 +161,8 @@ export function WishlistsView({
             onClick={() => setActiveListId("all")}
             className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition ${
               activeListId === "all"
-                ? "bg-indigo-600 text-white"
-                : "border border-zinc-800 bg-zinc-900 text-zinc-300 hover:border-zinc-700"
+                ? "bg-[#5d7a64] text-stone-50"
+                : "border border-stone-800 bg-[#181816] text-stone-300 hover:border-stone-700"
             }`}
           >
             All ({items.length})
@@ -172,8 +172,8 @@ export function WishlistsView({
             onClick={() => setActiveListId("default")}
             className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition ${
               activeListId === "default"
-                ? "bg-indigo-600 text-white"
-                : "border border-zinc-800 bg-zinc-900 text-zinc-300 hover:border-zinc-700"
+                ? "bg-[#5d7a64] text-stone-50"
+                : "border border-stone-800 bg-[#181816] text-stone-300 hover:border-stone-700"
             }`}
           >
             General
@@ -185,8 +185,8 @@ export function WishlistsView({
               onClick={() => setActiveListId(list.id)}
               className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition ${
                 activeListId === list.id
-                  ? "bg-indigo-600 text-white"
-                  : "border border-zinc-800 bg-zinc-900 text-zinc-300 hover:border-zinc-700"
+                  ? "bg-[#5d7a64] text-stone-50"
+                  : "border border-stone-800 bg-[#181816] text-stone-300 hover:border-stone-700"
               }`}
             >
               {list.name}
@@ -195,7 +195,7 @@ export function WishlistsView({
           <button
             type="button"
             onClick={() => setShowNewList((v) => !v)}
-            className="inline-flex items-center gap-1 rounded-full border border-dashed border-zinc-700 px-3 py-1.5 text-xs text-zinc-400 transition hover:border-zinc-500 hover:text-zinc-200"
+            className="inline-flex items-center gap-1 rounded-full border border-dashed border-stone-700 px-3 py-1.5 text-xs text-stone-400 transition hover:border-stone-500 hover:text-stone-200"
           >
             <FolderPlus className="h-3.5 w-3.5" />
             <span>New List</span>
@@ -207,7 +207,7 @@ export function WishlistsView({
             type="button"
             disabled={syncing}
             onClick={() => handleGitHubSync("markdown")}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-700 bg-zinc-900 px-3 py-1.5 text-xs font-medium text-zinc-200 transition hover:bg-zinc-800 disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-2xl border border-stone-800 bg-[#181816] px-3.5 py-1.5 text-xs font-medium text-stone-200 transition hover:bg-stone-800/70 disabled:opacity-50"
           >
             {syncing ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Github className="h-3.5 w-3.5" />}
             <span>Sync MD to GitHub</span>
@@ -216,7 +216,7 @@ export function WishlistsView({
             type="button"
             disabled={syncing}
             onClick={() => handleGitHubSync("json")}
-            className="rounded-xl border border-zinc-800 bg-zinc-950 px-2.5 py-1.5 text-xs text-zinc-300 transition hover:bg-zinc-800 disabled:opacity-50"
+            className="rounded-2xl border border-stone-800 bg-[#121210] px-3 py-1.5 text-xs text-stone-300 transition hover:bg-stone-800/70 disabled:opacity-50"
           >
             JSON
           </button>
@@ -254,11 +254,11 @@ export function WishlistsView({
             value={newListName}
             onChange={(e) => setNewListName(e.target.value)}
             placeholder="List name (e.g. Garage, Tech & Lab, EDC)"
-            className="flex-1 rounded-xl border border-zinc-700 bg-zinc-950 px-3.5 py-2 text-sm text-zinc-100 placeholder:text-zinc-500 focus:border-indigo-500 focus:outline-none"
+            className="flex-1 rounded-2xl border border-stone-800 bg-[#121210] px-4 py-2 text-sm text-stone-100 placeholder:text-stone-500 focus:border-[#7c9a82] focus:outline-none"
           />
           <button
             type="submit"
-            className="rounded-xl bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-500"
+            className="rounded-2xl bg-[#5d7a64] px-4 py-2 text-sm font-medium text-stone-50 transition hover:bg-[#6b8b73]"
           >
             Create
           </button>
@@ -267,20 +267,20 @@ export function WishlistsView({
 
       <div className="flex flex-col gap-2 sm:flex-row">
         <div className="relative flex-1">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-500" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Filter saved items..."
-            className="w-full rounded-xl border border-zinc-800 bg-zinc-950/70 py-2 pl-9 pr-3 text-sm text-zinc-100 placeholder:text-zinc-500 focus:border-indigo-500 focus:outline-none"
+            className="w-full rounded-2xl border border-stone-800/80 bg-[#121210] py-2.5 pl-10 pr-3 text-sm text-stone-100 placeholder:text-stone-500 focus:border-[#7c9a82] focus:outline-none"
           />
         </div>
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
           aria-label="Filter by status"
-          className="rounded-xl border border-zinc-800 bg-zinc-950/70 px-3 py-2 text-sm text-zinc-200 focus:border-indigo-500 focus:outline-none"
+          className="rounded-2xl border border-stone-800/80 bg-[#121210] px-3.5 py-2.5 text-sm text-stone-200 focus:border-[#7c9a82] focus:outline-none"
         >
           <option value="all">All statuses</option>
           <option value="researching">Researching</option>
@@ -291,27 +291,27 @@ export function WishlistsView({
       </div>
 
       {filteredItems.length === 0 ? (
-        <div className="rounded-2xl border border-zinc-800/80 bg-zinc-900/30 p-8 text-center">
-          <p className="text-sm text-zinc-400">
+        <div className="rounded-3xl border border-stone-800/60 bg-[#181816]/40 p-8 text-center">
+          <p className="text-sm text-stone-400">
             No items match this filter yet.
           </p>
           <button
             type="button"
             onClick={onOpenDiscover}
-            className="mt-3 inline-flex items-center gap-1.5 rounded-xl bg-zinc-800 px-4 py-2 text-xs font-medium text-zinc-200 hover:bg-zinc-700"
+            className="mt-3 inline-flex items-center gap-1.5 rounded-2xl border border-stone-800 bg-[#181816] px-4 py-2 text-xs font-medium text-stone-200 transition hover:bg-stone-800/70"
           >
-            <Sparkles className="h-3.5 w-3.5 text-indigo-400" />
+            <Sparkles className="h-3.5 w-3.5 text-[#9bb8a1]" />
             <span>Discover products with AI</span>
           </button>
         </div>
       ) : (
-        <div className="grid gap-3 md:grid-cols-2">
+        <div className="grid gap-4 md:grid-cols-2">
           {filteredItems.map((item) => (
             <article
               key={item.id}
-              className="flex flex-col justify-between rounded-2xl border border-zinc-800 bg-zinc-900/60 p-4"
+              className="flex flex-col justify-between rounded-3xl border border-stone-800/60 bg-[#181816]/80 p-5"
             >
-              <div className="space-y-2.5">
+              <div className="space-y-3">
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-1.5">
@@ -321,25 +321,25 @@ export function WishlistsView({
                         {item.priority}
                       </span>
                       {item.aiGenerated && (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-indigo-500/15 px-2 py-0.5 text-[10px] font-medium text-indigo-300">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-[#5d7a64]/20 px-2 py-0.5 text-[10px] font-medium text-[#9bb8a1]">
                           <Sparkles className="h-2.5 w-2.5" />
                           AI Pick
                         </span>
                       )}
                     </div>
-                    <h3 className="mt-1.5 truncate text-base font-semibold text-zinc-100">
+                    <h3 className="mt-1.5 truncate text-base font-medium text-stone-100">
                       {item.title}
                     </h3>
                   </div>
                   {item.priceEstimate && (
-                    <span className="shrink-0 rounded-lg border border-zinc-800 bg-zinc-950 px-2.5 py-1 text-xs font-semibold text-emerald-300">
+                    <span className="shrink-0 rounded-xl border border-stone-800 bg-[#121210] px-2.5 py-1 text-xs font-medium text-[#c9a96e]">
                       {item.priceEstimate}
                     </span>
                   )}
                 </div>
 
                 {item.description && (
-                  <p className="line-clamp-2 text-xs leading-relaxed text-zinc-400">
+                  <p className="line-clamp-2 text-xs leading-relaxed text-stone-400">
                     {item.description}
                   </p>
                 )}
@@ -353,11 +353,11 @@ export function WishlistsView({
                   }}
                   placeholder="Add notes..."
                   rows={2}
-                  className="w-full resize-none rounded-xl border border-zinc-800/80 bg-zinc-950/60 px-3 py-2 text-xs text-zinc-200 placeholder:text-zinc-600 focus:border-indigo-500 focus:outline-none"
+                  className="w-full resize-none rounded-2xl border border-stone-800/70 bg-[#121210] px-3.5 py-2 text-xs text-stone-200 placeholder:text-stone-600 focus:border-[#7c9a82] focus:outline-none"
                 />
               </div>
 
-              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-zinc-800/80 pt-3">
+              <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 border-t border-stone-800/60 pt-3">
                 <div className="flex items-center gap-2">
                   <select
                     value={item.status}
@@ -365,7 +365,7 @@ export function WishlistsView({
                       onUpdateItem(item.id, { status: e.target.value as ItemStatus })
                     }
                     aria-label="Item status"
-                    className="rounded-lg border border-zinc-800 bg-zinc-950 px-2 py-1 text-xs text-zinc-200 focus:border-indigo-500 focus:outline-none"
+                    className="rounded-xl border border-stone-800 bg-[#121210] px-2.5 py-1 text-xs text-stone-200 focus:border-[#7c9a82] focus:outline-none"
                   >
                     {Object.entries(STATUS_LABELS).map(([val, label]) => (
                       <option key={val} value={val}>
@@ -379,7 +379,7 @@ export function WishlistsView({
                       onUpdateItem(item.id, { priority: e.target.value as ItemPriority })
                     }
                     aria-label="Item priority"
-                    className="rounded-lg border border-zinc-800 bg-zinc-950 px-2 py-1 text-xs text-zinc-200 focus:border-indigo-500 focus:outline-none"
+                    className="rounded-xl border border-stone-800 bg-[#121210] px-2.5 py-1 text-xs text-stone-200 focus:border-[#7c9a82] focus:outline-none"
                   >
                     <option value="high">High</option>
                     <option value="medium">Medium</option>
