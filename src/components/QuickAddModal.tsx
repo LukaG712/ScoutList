@@ -3,13 +3,13 @@
 import { useState } from "react";
 import { Link2, Loader2, X } from "lucide-react";
 import type { ItemPriority, ItemStatus, Wishlist } from "@/types/wishlist";
+import { extractUrlOnDevice } from "@/lib/client-services";
 import type { NewWishlistItemInput } from "@/lib/wishlist-store";
 
 interface QuickAddModalProps {
   open: boolean;
   onClose: () => void;
   wishlists: Wishlist[];
-  getIdToken: () => Promise<string | null>;
   onSave: (input: NewWishlistItemInput) => Promise<void>;
 }
 
@@ -17,7 +17,6 @@ export function QuickAddModal({
   open,
   onClose,
   wishlists,
-  getIdToken,
   onSave,
 }: QuickAddModalProps) {
   const [url, setUrl] = useState("");
@@ -39,29 +38,12 @@ export function QuickAddModal({
     setError(null);
     setExtracting(true);
     try {
-      const token = await getIdToken();
-      if (!token) {
-        setError("Please sign in first.");
-        return;
-      }
-      const res = await fetch("/api/extract-url", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({ url: url.trim() }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        setError(data.error || "Could not extract details from URL.");
-        return;
-      }
+      const data = await extractUrlOnDevice(url.trim());
       if (data.title && !title) setTitle(data.title);
       if (data.description && !description) setDescription(data.description);
       if (data.priceEstimate && !priceEstimate) setPriceEstimate(data.priceEstimate);
-    } catch {
-      setError("Failed to fetch URL metadata.");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to fetch URL metadata.");
     } finally {
       setExtracting(false);
     }

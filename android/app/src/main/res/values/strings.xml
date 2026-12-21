@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">ScoutList</string>
+    <string name="title_activity_main">ScoutList</string>
+    <string name="package_name">com.lukag712.scoutlist</string>
+    <string name="custom_url_scheme">com.lukag712.scoutlist</string>
+</resources>

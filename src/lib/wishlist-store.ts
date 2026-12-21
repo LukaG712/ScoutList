@@ -1,40 +1,58 @@
 "use client";
 
-import {
-  addDoc,
-  collection,
-  deleteDoc,
-  doc,
-  updateDoc,
-} from "firebase/firestore";
-import { auth, db, handleFirestoreError, OperationType } from "@/lib/firebase";
-import type { ItemPriority, ItemStatus, WishlistItem } from "@/types/wishlist";
+import type { ItemPriority, ItemStatus, Wishlist, WishlistItem } from "@/types/wishlist";
 
-export async function createWishlist(name: string, icon = "folder") {
-  const user = auth.currentUser;
-  if (!user) throw new Error("Sign in required");
+const WISHLISTS_KEY = "scoutlist_wishlists_v1";
+const ITEMS_KEY = "scoutlist_items_v1";
 
-  const payload = {
-    ownerId: user.uid,
+function generateId(): string {
+  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+    return crypto.randomUUID();
+  }
+  return `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+}
+
+export function loadLocalWishlists(): Wishlist[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = localStorage.getItem(WISHLISTS_KEY);
+    return raw ? (JSON.parse(raw) as Wishlist[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function saveLocalWishlists(lists: Wishlist[]): void {
+  if (typeof window === "undefined") return;
+  localStorage.setItem(WISHLISTS_KEY, JSON.stringify(lists));
+}
+
+export function loadLocalItems(): WishlistItem[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = localStorage.getItem(ITEMS_KEY);
+    return raw ? (JSON.parse(raw) as WishlistItem[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function saveLocalItems(items: WishlistItem[]): void {
+  if (typeof window === "undefined") return;
+  localStorage.setItem(ITEMS_KEY, JSON.stringify(items));
+}
+
+export function createLocalWishlist(name: string, icon = "folder"): Wishlist {
+  const lists = loadLocalWishlists();
+  const next: Wishlist = {
+    id: generateId(),
+    ownerId: "local",
     name: name.trim().slice(0, 80),
     icon: icon.slice(0, 32),
     createdAt: new Date().toISOString(),
   };
-
-  try {
-    const ref = await addDoc(collection(db, "wishlists"), payload);
-    return ref.id;
-  } catch (err) {
-    handleFirestoreError(err, OperationType.CREATE, "wishlists");
-  }
-}
-
-export async function removeWishlist(wishlistId: string) {
-  try {
-    await deleteDoc(doc(db, "wishlists", wishlistId));
-  } catch (err) {
-    handleFirestoreError(err, OperationType.DELETE, `wishlists/${wishlistId}`);
-  }
+  saveLocalWishlists([...lists, next]);
+  return next;
 }
 
 export interface NewWishlistItemInput {
@@ -54,13 +72,12 @@ export interface NewWishlistItemInput {
   sourceQuery?: string;
 }
 
-export async function addWishlistItem(input: NewWishlistItemInput) {
-  const user = auth.currentUser;
-  if (!user) throw new Error("Sign in required");
-
+export function addLocalWishlistItem(input: NewWishlistItemInput): WishlistItem {
+  const items = loadLocalItems();
   const now = new Date().toISOString();
-  const payload = {
-    ownerId: user.uid,
+  const next: WishlistItem = {
+    id: generateId(),
+    ownerId: "local",
     wishlistId: (input.wishlistId || "default").slice(0, 128),
     title: input.title.trim().slice(0, 160),
     description: (input.description || "").trim().slice(0, 1000),
@@ -78,34 +95,26 @@ export async function addWishlistItem(input: NewWishlistItemInput) {
     createdAt: now,
     updatedAt: now,
   };
-
-  try {
-    const ref = await addDoc(collection(db, "wishlistItems"), payload);
-    return ref.id;
-  } catch (err) {
-    handleFirestoreError(err, OperationType.CREATE, "wishlistItems");
-  }
+  saveLocalItems([next, ...items]);
+  return next;
 }
 
-export async function updateWishlistItem(
+export function updateLocalWishlistItem(
   itemId: string,
   updates: Partial<Pick<WishlistItem, "status" | "priority" | "notes" | "wishlistId" | "priceEstimate">>
-) {
-  const payload = {
-    ...updates,
-    updatedAt: new Date().toISOString(),
-  };
-  try {
-    await updateDoc(doc(db, "wishlistItems", itemId), payload);
-  } catch (err) {
-    handleFirestoreError(err, OperationType.UPDATE, `wishlistItems/${itemId}`);
-  }
+): WishlistItem[] {
+  const items = loadLocalItems();
+  const updated = items.map((item) =>
+    item.id === itemId
+      ? { ...item, ...updates, updatedAt: new Date().toISOString() }
+      : item
+  );
+  saveLocalItems(updated);
+  return updated;
 }
 
-export async function deleteWishlistItem(itemId: string) {
-  try {
-    await deleteDoc(doc(db, "wishlistItems", itemId));
-  } catch (err) {
-    handleFirestoreError(err, OperationType.DELETE, `wishlistItems/${itemId}`);
-  }
+export function deleteLocalWishlistItem(itemId: string): WishlistItem[] {
+  const items = loadLocalItems().filter((item) => item.id !== itemId);
+  saveLocalItems(items);
+  return items;
 }

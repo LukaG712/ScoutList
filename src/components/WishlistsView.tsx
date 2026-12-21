@@ -11,15 +11,13 @@ import {
   Trash2,
 } from "lucide-react";
 import type { ScoutSettings } from "@/lib/ai-providers";
+import { githubSyncWishlistOnDevice } from "@/lib/client-services";
 import type { ItemPriority, ItemStatus, Wishlist, WishlistItem } from "@/types/wishlist";
 
 interface WishlistsViewProps {
   wishlists: Wishlist[];
   items: WishlistItem[];
   settings: ScoutSettings;
-  isSignedIn: boolean;
-  onSignIn: () => void;
-  getIdToken: () => Promise<string | null>;
   onCreateList: (name: string) => Promise<void>;
   onUpdateItem: (
     itemId: string,
@@ -47,9 +45,6 @@ export function WishlistsView({
   wishlists,
   items,
   settings,
-  isSignedIn,
-  onSignIn,
-  getIdToken,
   onCreateList,
   onUpdateItem,
   onDeleteItem,
@@ -91,8 +86,6 @@ export function WishlistsView({
       onOpenSettings();
       return;
     }
-    const token = await getIdToken();
-    if (!token) return;
 
     setSyncing(true);
     try {
@@ -101,55 +94,28 @@ export function WishlistsView({
           ? settings.githubPath.replace(/\.md$/i, ".json")
           : settings.githubPath || (format === "json" ? "wishlist.json" : "wishlist.md");
 
-      const res = await fetch("/api/github/sync", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({
-          githubToken: settings.githubToken,
-          repo: settings.githubRepo,
-          branch: settings.githubBranch || "main",
-          path: targetPath,
-          format,
-          items,
-          wishlists,
-        }),
+      const data = await githubSyncWishlistOnDevice({
+        githubToken: settings.githubToken,
+        repo: settings.githubRepo,
+        branch: settings.githubBranch || "main",
+        path: targetPath,
+        format,
+        items,
+        wishlists,
       });
-      const data = await res.json();
-      if (!res.ok) {
-        setSyncStatus({ ok: false, msg: data.error || "Sync failed." });
-        return;
-      }
       setSyncStatus({
         ok: true,
         msg: `Synced ${items.length} items to ${settings.githubRepo}`,
         url: data.htmlUrl,
       });
-    } catch {
-      setSyncStatus({ ok: false, msg: "Network error while syncing to GitHub." });
+    } catch (err) {
+      setSyncStatus({
+        ok: false,
+        msg: err instanceof Error ? err.message : "Failed to sync to GitHub.",
+      });
     } finally {
       setSyncing(false);
     }
-  }
-
-  if (!isSignedIn) {
-    return (
-      <div className="rounded-3xl border border-stone-800/60 bg-[#181816]/70 p-8 text-center">
-        <h2 className="text-lg font-medium text-stone-100">Your synced wishlists</h2>
-        <p className="mx-auto mt-2 max-w-md text-sm text-stone-400">
-          Sign in to save items from AI search or links and keep your wishlists synced across your phone and desktop.
-        </p>
-        <button
-          type="button"
-          onClick={onSignIn}
-          className="mt-5 inline-flex items-center gap-2 rounded-2xl bg-[#5d7a64] px-5 py-2.5 text-sm font-medium text-stone-50 transition hover:bg-[#6b8b73]"
-        >
-          Sign in to continue
-        </button>
-      </div>
-    );
   }
 
   return (

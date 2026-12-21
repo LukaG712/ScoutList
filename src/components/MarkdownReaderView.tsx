@@ -30,6 +30,7 @@ import {
   Upload,
 } from "lucide-react";
 import type { ScoutSettings } from "@/lib/ai-providers";
+import { githubBrowseOnDevice } from "@/lib/client-services";
 import type { NewWishlistItemInput } from "@/lib/wishlist-store";
 import type { Wishlist, WishlistItem } from "@/types/wishlist";
 
@@ -37,9 +38,6 @@ interface MarkdownReaderViewProps {
   settings: ScoutSettings;
   wishlists: Wishlist[];
   items: WishlistItem[];
-  isSignedIn: boolean;
-  onRequireSignIn: () => Promise<boolean>;
-  getIdToken: () => Promise<string | null>;
   onImportItem: (input: NewWishlistItemInput) => Promise<void>;
   onOpenSettings: () => void;
 }
@@ -221,9 +219,6 @@ export function MarkdownReaderView({
   settings,
   wishlists,
   items,
-  isSignedIn,
-  onRequireSignIn,
-  getIdToken,
   onImportItem,
   onOpenSettings,
 }: MarkdownReaderViewProps) {
@@ -279,32 +274,18 @@ export function MarkdownReaderView({
 
   const checklistCandidates = useMemo(() => extractChecklistItems(body), [body]);
 
-  async function callBrowse(payload: Record<string, unknown>) {
-    if (!isSignedIn) {
-      const ok = await onRequireSignIn();
-      if (!ok) return null;
-    }
-    const token = await getIdToken();
-    if (!token) {
-      setError("Please sign in to browse GitHub repositories.");
-      return null;
-    }
-    const res = await fetch("/api/github/browse", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
-      },
-      body: JSON.stringify({
-        githubToken: settings.githubToken,
-        ...payload,
-      }),
+  async function callBrowse(payload: {
+    action: "list-repos" | "tree" | "file" | "save";
+    repo?: string;
+    branch?: string;
+    path?: string;
+    content?: string;
+    sha?: string;
+  }) {
+    return githubBrowseOnDevice({
+      githubToken: settings.githubToken,
+      ...payload,
     });
-    const data = await res.json();
-    if (!res.ok) {
-      throw new Error(data.error || "GitHub request failed.");
-    }
-    return data;
   }
 
   async function loadDirectory(targetRepo: string, dirPath: string, targetBranch = branch) {
@@ -318,8 +299,7 @@ export function MarkdownReaderView({
         branch: targetBranch,
         path: dirPath,
       });
-      if (!data) return;
-      if (data.kind === "dir") {
+      if ("kind" in data && data.kind === "dir") {
         setRepo(targetRepo);
         setCurrentDir(dirPath);
         setEntries(data.entries || []);
@@ -342,8 +322,7 @@ export function MarkdownReaderView({
         branch: targetBranch,
         path: filePath,
       });
-      if (!data) return;
-      if (data.kind === "file") {
+      if ("kind" in data && data.kind === "file") {
         setRepo(targetRepo);
         setActiveFilePath(data.path);
         setActiveFileSha(data.sha || "");
@@ -365,7 +344,7 @@ export function MarkdownReaderView({
     setLoading(true);
     try {
       const data = await callBrowse({ action: "list-repos" });
-      if (data?.repos) {
+      if ("repos" in data && data.repos) {
         setUserRepos(data.repos);
       }
     } catch (err) {
@@ -389,7 +368,7 @@ export function MarkdownReaderView({
         sha: activeFileSha,
         content: markdown,
       });
-      if (data?.ok) {
+      if ("ok" in data && data.ok) {
         setActiveFileSha(data.sha || activeFileSha);
         setStatusMsg(`Saved ${activeFilePath} to ${repo}`);
       }
@@ -402,10 +381,6 @@ export function MarkdownReaderView({
 
   async function handleImportChecklists() {
     if (checklistCandidates.length === 0) return;
-    if (!isSignedIn) {
-      const ok = await onRequireSignIn();
-      if (!ok) return;
-    }
     setImporting(true);
     setError(null);
     try {

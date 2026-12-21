@@ -14,14 +14,12 @@ import {
   ThumbsUp,
 } from "lucide-react";
 import { AI_PROVIDERS, type ScoutSettings } from "@/lib/ai-providers";
+import { discoverProductsOnDevice } from "@/lib/client-services";
 import type { DiscoveredProduct, DiscoverResponse, Wishlist } from "@/types/wishlist";
 
 interface DiscoverViewProps {
   wishlists: Wishlist[];
   settings: ScoutSettings;
-  isSignedIn: boolean;
-  onRequireSignIn: () => Promise<boolean>;
-  getIdToken: () => Promise<string | null>;
   onSaveProduct: (product: DiscoveredProduct, wishlistId: string, query: string) => Promise<void>;
   onOpenSettings: () => void;
 }
@@ -36,9 +34,6 @@ const EXAMPLE_PROMPTS = [
 export function DiscoverView({
   wishlists,
   settings,
-  isSignedIn,
-  onRequireSignIn,
-  getIdToken,
   onSaveProduct,
   onOpenSettings,
 }: DiscoverViewProps) {
@@ -62,17 +57,6 @@ export function DiscoverView({
     if (customQuery) setQuery(customQuery);
 
     setError(null);
-    if (!isSignedIn) {
-      const ok = await onRequireSignIn();
-      if (!ok) return;
-    }
-
-    const token = await getIdToken();
-    if (!token) {
-      setError("Please sign in to run AI product discovery.");
-      return;
-    }
-
     const providerApiKey =
       settings.provider === "github-models"
         ? settings.githubToken
@@ -80,34 +64,21 @@ export function DiscoverView({
 
     setLoading(true);
     try {
-      const res = await fetch("/api/discover", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({
-          query: q,
-          budget,
-          currency,
-          provider: settings.provider,
-          model: settings.model,
-          apiKey: providerApiKey,
-          customBaseUrl: settings.customBaseUrl,
-          includeGitHubRepos,
-          githubToken: settings.githubToken,
-        }),
+      const data = await discoverProductsOnDevice({
+        query: q,
+        budget,
+        currency,
+        provider: settings.provider,
+        model: settings.model,
+        apiKey: providerApiKey,
+        customBaseUrl: settings.customBaseUrl,
+        includeGitHubRepos,
+        githubToken: settings.githubToken,
       });
-
-      const data = await res.json();
-      if (!res.ok) {
-        setError(data.error || "Search failed. Please try again.");
-        return;
-      }
       setResult(data);
       setSavedKeys({});
-    } catch {
-      setError("Network error while searching. Please try again.");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Search failed. Please try again.");
     } finally {
       setLoading(false);
     }
