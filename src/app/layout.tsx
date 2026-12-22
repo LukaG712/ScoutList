@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "ScoutList — AI Wishlist",
+  title: "ScoutList: AI Wishlist",
   description: "Discover the best products with AI and save them to your wishlist.",
   manifest: "/manifest.json",
   icons: {

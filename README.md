@@ -1,4 +1,4 @@
-# ScoutList — On-Device AI Wishlist & Markdown Reader
+# ScoutList: On-Device AI Wishlist & Markdown Reader
 
 Standalone Workbench software project (outside the Orthese family) for **100% on-device, offline-first** AI product discovery, GitHub repo scouting, Markdown reading, and personal wishlist management.
 

@@ -406,7 +406,7 @@ export async function githubSyncWishlistOnDevice(params: {
       lines.push(`## ${listName}`, "");
       for (const item of listItems) {
         const checked = item.status === "purchased" ? "x" : " ";
-        const price = item.priceEstimate ? ` — **${item.priceEstimate}**` : "";
+        const price = item.priceEstimate ? `: **${item.priceEstimate}**` : "";
         const link = item.url ? ` ([link](${item.url}))` : "";
         lines.push(`- [${checked}] **${item.title}**${price} \`[${item.status} · ${item.priority}]\`${link}`);
         if (item.description) lines.push(`  - ${item.description}`);

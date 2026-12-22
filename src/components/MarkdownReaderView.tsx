@@ -84,7 +84,7 @@ mode: Markdown-First
 
 \`\`\`ts
 // Example: ScoutList parses Markdown checklists into wishlist items
-const item = "- [ ] **Torque Wrench 1/2\\"** — €120 [link](https://example.com)";
+const item = "- [ ] **Torque Wrench 1/2\\"**: €120 [link](https://example.com)";
 \`\`\`
 
 | Shortcut / Feature | Description |
@@ -170,7 +170,7 @@ function wishlistToMarkdown(items: WishlistItem[], wishlists: Wishlist[]): strin
     lines.push(`## ${name}`, "");
     for (const item of listItems) {
       const checked = item.status === "purchased" ? "x" : " ";
-      const price = item.priceEstimate ? ` — **${item.priceEstimate}**` : "";
+      const price = item.priceEstimate ? `: **${item.priceEstimate}**` : "";
       const link = item.url ? ` ([link](${item.url}))` : "";
       lines.push(`- [${checked}] **${item.title}**${price} \`${item.status} · ${item.priority}\`${link}`);
       if (item.description) lines.push(`  - ${item.description}`);
@@ -785,7 +785,7 @@ export function MarkdownReaderView({
             {(viewMode === "raw" || viewMode === "split") && (
               <div className="flex flex-col overflow-hidden rounded-3xl border border-stone-800/60 bg-[#141412]">
                 <div className="border-b border-stone-800/60 px-4 py-2.5 text-xs font-medium text-stone-400">
-                  {fileTitle} — Markdown Source
+                  {fileTitle}: Markdown source
                 </div>
                 <textarea
                   value={markdown}
