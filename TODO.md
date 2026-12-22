@@ -21,4 +21,5 @@ Planned improvements, integrations, and polish for **ScoutList** (both Android A
 
 ## 4. Android APK & Verification
 - [ ] Sideload and test `ScoutList-v0.1.0.apk` on Android (verify `CapacitorHttp` with OpenCode Zen, GitHub Models, Gemini, and GitHub `.md` sync).
-- [ ] Add release keystore signing and a GitHub Actions workflow (`.github/workflows/build-apk.yml`) for automated APK builds.
+- [x] Add a GitHub Actions workflow that builds and attaches a debug-signed APK to prereleases when a `v*` tag is pushed.
+- [ ] Configure a stable release keystore and signed APKs before offering in-place updates; keep signing credentials in protected GitHub secrets.

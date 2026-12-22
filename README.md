@@ -13,6 +13,12 @@ Standalone Workbench software project (outside the Orthese family) for **100% on
 - **Supported AI Providers (BYOK in Settings):** GitHub Models (free with PAT), OpenCode Zen / Console (free + PAYG), Google Gemini, OpenRouter (`:free` models), Groq, OpenAI, Anthropic Claude, and Custom / Ollama (100% free local).
 - **Zen Markdown Reader:** Browse & render `.md` files from `MySpace`, `garage`, `workbench`, `orthese-encyclopedia`, `ScoutList`, or local `.md` files with GFM tables, syntax highlighting, GitHub alerts, TOC outline, Reader/Split/Raw modes, Zen **Focus** mode, and 1-click checklist-to-wishlist import.
 
+## Download Android APK
+
+Download the latest APK from [GitHub Releases](https://github.com/LukaG712/ScoutList/releases). Pushing a `v*` tag automatically builds the Android app and publishes a prerelease with the APK attached; no local Android build is needed to install it.
+
+These preview APKs use Android's automatically generated debug signing key. Each GitHub build gets a different key, so Android will not install a later preview over an earlier one; uninstalling first removes ScoutList's local app data. Configure stable release signing before offering regular upgrades.
+
 ## Build & Android APK
 
 ```bash
